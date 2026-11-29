@@ -216,7 +216,35 @@ def wall_frame(d, x0, x1, z0, z1):
     d.ellipse((cx - 14, cy - 14, cx + 14, cy + 14), fill=PINK)
 
 
-def build_room(kind="desk", time="day", n_cows=3, split=False):
+def board_columns(d, x0, x1, z0, z1):
+    """บอร์ดงาน 3 คอลัมน์บนผนังขวา (y=0) มีการ์ดงานสีพาสเทล"""
+    cw = (x1 - x0) / 3
+    cols = [(255, 214, 150), (176, 214, 250), (176, 214, 176)]
+    for k in range(3):
+        xa = x0 + k * cw
+        if k:
+            d.line((P(xa, 0, z0 + 0.1), P(xa, 0, z1 - 0.1)), fill=(200, 205, 210), width=3)
+        hx, hy = P(xa + cw / 2, 0, z1 - 0.25)
+        d.text((hx, hy), ("TO DO", "DOING", "DONE")[k], font=F("Kanit-Bold.ttf", 16), fill=(90, 90, 110), anchor="mm")
+        for j in range((3, 2, 2)[k]):
+            za = z1 - 0.65 - j * 0.55
+            poly(d, [(xa + 0.2, 0, za - 0.38), (xa + cw - 0.2, 0, za - 0.38), (xa + cw - 0.2, 0, za), (xa + 0.2, 0, za)],
+                 cols[k] if not (k == 0 and j == 0) else (255, 150, 170), w=2)
+
+
+def kanban(d, wall, a0, a1, z0, z1):
+    """บอร์ดไม้ก๊อกบนผนังขวา + โพสต์อิทงาน (ฉากโต๊ะสาย dev)"""
+    poly(d, [(a0, 0, z0), (a1, 0, z0), (a1, 0, z1), (a0, 0, z1)], (214, 170, 120), w=4)
+    poly(d, [(a0 + 0.15, 0, z0 + 0.15), (a1 - 0.15, 0, z0 + 0.15), (a1 - 0.15, 0, z1 - 0.15), (a0 + 0.15, 0, z1 - 0.15)],
+         (230, 196, 150), w=2)
+    cols = [(255, 236, 130), PINK, (180, 225, 255), (190, 236, 200), (255, 236, 130), PINK]
+    for k in range(6):
+        xa = a0 + 0.35 + (k % 3) * (a1 - a0 - 0.6) / 3
+        za = z1 - 0.45 - (k // 3) * 1.0
+        poly(d, [(xa, 0, za - 0.7), (xa + 0.75, 0, za - 0.7), (xa + 0.75, 0, za), (xa, 0, za)], cols[k], w=2)
+
+
+def build_room(kind="desk", time="day", n_cows=3, split=False, dev=False):
     """คืน (bg, fg, spots): bg/fg เป็น RGBA ขนาดจอ, spots = ตำแหน่งเท้า/หัวของตัวละคร"""
     time = time if time in SKY else "day"
     grad = gradient_bg(time == "night")
@@ -239,7 +267,10 @@ def build_room(kind="desk", time="day", n_cows=3, split=False):
 
     room_shell(d, time, window=(1.6, 4.8, 2.4, 4.9) if kind == "desk" else (5.6, 8.8, 2.4, 4.9))
     if kind == "desk":
-        wall_frame(d, 1.2, 3.4, 3.0, 4.9)
+        if dev:
+            kanban(d, "R", 0.8, 3.8, 2.8, 5.2)
+        else:
+            wall_frame(d, 1.2, 3.4, 3.0, 4.9)
         coffee_corner(d, 5.4, 9.0)
         iso_ellipse(d, 4.6, 5.4, 2.6, PINK, w=4)              # พรมกลมชมพู
         iso_ellipse(d, 4.6, 5.4, 2.1, (255, 204, 222), w=0)
@@ -257,6 +288,14 @@ def build_room(kind="desk", time="day", n_cows=3, split=False):
         hx, hy = P(4.4, 4.4, 2.95)
         f.polygon([(hx, hy + 12), (hx - 14, hy - 2), (hx - 7, hy - 12), (hx, hy - 6), (hx + 7, hy - 12), (hx + 14, hy - 2)],
                   fill=PINK)
+        if dev:  # เป็ดยาง (dev อธิบายโค้ดให้เป็ดฟัง) + สติกเกอร์ </> บนฝาแล็ปท็อป
+            dx_, dy_ = P(5.5, 5.4, 2.25)
+            f.ellipse((dx_ - 26, dy_ - 34, dx_ + 26, dy_), fill=(255, 214, 60), outline=LINE, width=3)
+            f.ellipse((dx_ - 4, dy_ - 58, dx_ + 26, dy_ - 28), fill=(255, 214, 60), outline=LINE, width=3)
+            f.polygon([(dx_ + 24, dy_ - 46), (dx_ + 40, dy_ - 42), (dx_ + 24, dy_ - 38)], fill=(255, 140, 60), outline=LINE)
+            f.ellipse((dx_ + 10, dy_ - 50, dx_ + 16, dy_ - 44), fill=LINE)
+            lx, ly = P(4.4, 4.0, 3.2)
+            f.text((lx, ly), "</>", font=F("Kanit-Bold.ttf", 22), fill=PINK, anchor="mm")
         cx, cy = P(5.3, 6.0, 2.25)  # แก้วกาแฟบนโต๊ะ
         f.rounded_rectangle((cx - 16, cy - 36, cx + 16, cy), radius=6, fill=(255, 255, 255), outline=LINE, width=3)
         f.ellipse((cx - 10, cy - 52, cx + 4, cy - 40), outline=(200, 200, 200), width=2)
@@ -267,9 +306,12 @@ def build_room(kind="desk", time="day", n_cows=3, split=False):
         # จอบนผนังขวา
         poly(d, [(1.4, 0, 2.4), (6.0, 0, 2.4), (6.0, 0, 5.2), (1.4, 0, 5.2)], (60, 66, 84), w=OK)
         poly(d, [(1.65, 0, 2.65), (5.75, 0, 2.65), (5.75, 0, 4.95), (1.65, 0, 4.95)], (246, 250, 246), w=2)
-        for i, (ln, col) in enumerate(((3.0, (120, 180, 140)), (2.2, PINK_D), (2.6, (120, 180, 140)))):
-            a, b = P(2.0, 0, 4.5 - i * 0.55), P(2.0 + ln, 0, 4.5 - i * 0.55)
-            d.line((a, b), fill=col, width=14)
+        if dev:  # บอร์ดงาน To Do / Doing / Done
+            board_columns(d, 1.65, 5.75, 2.65, 4.95)
+        else:
+            for i, (ln, col) in enumerate(((3.0, (120, 180, 140)), (2.2, PINK_D), (2.6, (120, 180, 140)))):
+                a, b = P(2.0, 0, 4.5 - i * 0.55), P(2.0 + ln, 0, 4.5 - i * 0.55)
+                d.line((a, b), fill=col, width=14)
         box3(d, 7.0, 0.1, 0, 2.6, 1.0, 1.6, CREAM, (238, 226, 210), (248, 238, 224), w=4)  # ตู้เอกสาร
         cx, cy = P(8.2, 0.6, 1.6)
         draw_plant(d, cx, cy, 0.7)

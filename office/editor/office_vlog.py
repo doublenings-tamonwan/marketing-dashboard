@@ -645,7 +645,7 @@ def iso_frame(sc, si, t, tl, cast, built, cache, cps):
     kind = sc.get("bg", "desk")
     cows = sc.get("coworkers", [])[:3]
     if si not in built:
-        bg, fg, sp = ir.build_room(kind, sc.get("time", "day"), n_cows=len(cows), split=True)
+        bg, fg, sp = ir.build_room(kind, sc.get("time", "day"), n_cows=len(cows), split=True, dev=sc.get("dev", False))
         if kind == "screen":
             x0, y0, x1, y1 = sp["screen"]
             bg = bg.copy()
@@ -763,6 +763,7 @@ def main():
     scenes = plan["scenes"]
     for sc in scenes:
         sc.setdefault("theme", plan.get("theme", "warm"))
+        sc.setdefault("dev", plan.get("dev", False))  # ของตกแต่งสาย dev: เป็ดยาง บอร์ดงาน</>
     total = float(plan.get("duration", scenes[-1]["end"]))
     cast = Cast(plan.get("me"), os.path.dirname(os.path.abspath(a.plan)))
     built = {}

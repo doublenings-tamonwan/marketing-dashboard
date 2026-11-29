@@ -8,6 +8,8 @@
 - ทีม (edge-tts เสียงไทย ปรับโทนตามนิสัย):
   boss (หัวหน้าเคน ดุ ห้วน): ชายเสียงต่ำ ช้านิด · may (น้องเมย์ ร่าเริง): หญิงเสียงสูง เร็ว
   beam (พี่บีม ใจสาว): ชายเสียงสูงขึ้น นุ่ม
+- dialog ใส่ "emo": calm|happy|excited|tired|worried|angry|sassy|dramatic|cute = น้ำเสียงขึ้นลงตามอารมณ์
+  (เจ้าของช่อง: ใช้เสียงต้นแบบคนละช่วงตามอารมณ์จาก --me-refs เช่น ช่วงตื่นเต้น "โอ้โห โคตรจะฟิน")
 - dialog ใส่ "say": "คำอ่าน" ได้ ถ้าข้อความบนจอมีตัวเลข/อังกฤษ เช่น "6 โมง" → "หกโมง", "AI" → "เอไอ"
 - จัดเวลาใหม่: ฟองแต่ละอันยาวตามเสียงจริง (ฟอง "•••" + เสียง + ค้าง 0.5 วิ) ฉากยืดตามเสียง
   แล้วเลื่อนฉากถัดไปให้อัตโนมัติ · ความเร็วพิมพ์ของฟองเท่ากับความเร็วพูด ("cps" ต่อฟอง)
@@ -42,6 +44,20 @@ VOICES = {  # edge-tts
     "beam": ("th-TH-NiwatNeural", "+6%", "+32Hz"),
     "me": ("th-TH-PremwadeeNeural", "+0%", "+0Hz"),
 }
+# อารมณ์ต่อประโยค ("emo" ใน dialog) → ปรับเสียงให้ขึ้นลงตามเรื่อง
+# เจ้าของช่อง (โคลน): เลือกเสียงต้นแบบตามอารมณ์จาก --me-refs + ความเร็ว + คีย์
+ME_EMO = {  # emo: (ref ที่ใช้, speed, semitones)
+    "calm": ("calm", 0.9, 0), "happy": ("happy", 0.95, 0.5), "excited": ("excited", 1.0, 1.0),
+    "tired": ("calm", 0.8, -1.2), "worried": ("calm", 0.85, -0.6), "angry": ("excited", 0.95, -0.5),
+    "sassy": ("happy", 1.0, 0.5), "dramatic": ("excited", 0.9, 0.8), "cute": ("cute", 0.95, 0.5),
+}
+# ทีม edge-tts: ปรับ rate/pitch เพิ่มจากค่าประจำตัว
+EDGE_EMO = {
+    "calm": (0, 0), "happy": (4, 6), "excited": (10, 12), "tired": (-12, -8), "worried": (-4, -4),
+    "angry": (-6, -10), "sassy": (6, 8), "dramatic": (-6, 14), "cute": (4, 10),
+}
+MAY_EMO = {"calm": (1.0, 2.0), "happy": (1.0, 2.5), "excited": (1.08, 3.0), "tired": (0.85, 1.0),
+           "worried": (0.9, 1.5), "angry": (1.0, 1.5), "sassy": (1.05, 2.5), "dramatic": (0.92, 2.5), "cute": (1.0, 3.0)}
 HOLD = 0.55  # ค้างฟองหลังพูดจบ
 GAP = 0.15   # เว้นก่อนฟองถัดไป
 
@@ -128,11 +144,15 @@ def main():
     ap.add_argument("--me-ref")
     ap.add_argument("--me-ref-text")
     ap.add_argument("--me-speed", type=float, default=0.9)
+    ap.add_argument("--me-refs", help='JSON {"calm": {"wav": ..., "text": ...}, "excited": ..., "happy": ...} เสียงต้นแบบตามอารมณ์')
     ap.add_argument("--cache", help="โฟลเดอร์เก็บเสียงรายประโยค (รันซ้ำไม่ต้องสร้างใหม่ + ส่งให้เจ้าของช่องฟังทีละประโยค)")
     a = ap.parse_args()
     plan = json.load(open(a.plan, encoding="utf-8"))
     new = copy.deepcopy(plan)
     clone = None
+    refs = json.load(open(a.me_refs, encoding="utf-8")) if a.me_refs else None
+    if refs and not a.me_ref:
+        a.me_ref, a.me_ref_text = refs["calm"]["wav"], refs["calm"]["text"]
     cache = a.cache
     if cache:
         os.makedirs(cache, exist_ok=True)
@@ -147,8 +167,9 @@ def main():
         for di, dg in enumerate(sc.get("dialog", [])):
             spk = dg.get("speaker", "me")
             text = dg.get("say") or plain(dg["text"])
+            emo = dg.get("emo", "calm")
             use_clone = (spk == "me" and a.me_ref) or spk in F5_VOICES
-            key = hashlib.md5(f"{spk}|{text}|{use_clone}|{a.me_speed}|{VOICES.get(spk)}".encode()).hexdigest()[:10]
+            key = hashlib.md5(f"{spk}|{text}|{use_clone}|{a.me_speed}|{VOICES.get(spk)}|{emo}|{a.me_refs}".encode()).hexdigest()[:10]
             cpath = os.path.join(cache, f"s{si + 1}-{di + 1}-{spk}-{key}.wav") if cache else None
             if cpath and os.path.exists(cpath):
                 audio = read_wav(cpath)
@@ -158,12 +179,19 @@ def main():
                         clone = Clone(a.me_ref, a.me_ref_text)
                     if spk in F5_VOICES:
                         fv = F5_VOICES[spk]
-                        audio = pitch_shift(clone.line(text, speed=fv["speed"], ref=f5_ref(fv), ref_text=fv["text"]),
-                                            fv["semitones"])
+                        sp_, st_ = MAY_EMO.get(emo, (fv["speed"], fv["semitones"]))
+                        audio = pitch_shift(clone.line(text, speed=sp_, ref=f5_ref(fv), ref_text=fv["text"]), st_)
+                    elif refs:
+                        rk, sp_, st_ = ME_EMO.get(emo, ME_EMO["calm"])
+                        r_ = refs.get(rk) or refs["calm"]
+                        audio = pitch_shift(clone.line(text, speed=sp_, ref=r_["wav"], ref_text=r_["text"]), st_)
                     else:
                         audio = clone.line(text, speed=a.me_speed)
                 else:
                     v, r, p = VOICES.get(spk, VOICES["me"])
+                    dr, dp = EDGE_EMO.get(emo, (0, 0))
+                    r = f"{int(r.rstrip('%')) + dr:+d}%"
+                    p = f"{int(p.rstrip('Hz')) + dp:+d}Hz"
                     audio = edge_line(text, v, r, p, os.path.join(tmp, f"{si}-{di}.mp3"))
                 if cpath:
                     with wave.open(cpath, "wb") as w:
@@ -181,7 +209,7 @@ def main():
             dg["cps"] = round(n_units / max(0.4, dur * 0.92), 2)
             cursor = dg["until"] + GAP
             placed.append((sc["start"] + at + DOTS, audio))
-            print(f"ฉาก {si + 1} {spk:5s} {dur:4.1f} วิ  {text}")
+            print(f"ฉาก {si + 1} {spk:5s} {emo:8s} {dur:4.1f} วิ  {text}")
         need = (cursor - GAP + 0.25) if cursor is not None else (old_end - old_start)
         for c in sc.get("cards", []):
             need = max(need, c.get("at", 0) + 1.2)
