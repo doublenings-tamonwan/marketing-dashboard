@@ -660,7 +660,7 @@ def iso_frame(sc, si, t, tl, cast, built, cache, cps):
     if active:
         di, dg = active
         n_units = len(parse_dialog(dg["text"]))
-        n = n_units if dg.get("type") is False else int((tl - dg["at"] - DOTS) * cps)
+        n = n_units if dg.get("type") is False else int((tl - dg["at"] - DOTS) * dg.get("cps", cps))
         speaker = dg.get("speaker", "me")
         typing = 0 <= n < n_units
     mouth_open = typing and int(t / 0.12) % 2 == 0
@@ -786,7 +786,7 @@ def main():
             end = sc["start"] + dg.get("until", sc["end"] - sc["start"])
             units = [u for u, _ in parse_dialog(dg["text"])]
             for i, u in enumerate(units):
-                tt = sc["start"] + dg["at"] + dots + i / a.cps
+                tt = sc["start"] + dg["at"] + dots + i / dg.get("cps", a.cps)
                 if i % 2 == 0 and u not in (" ", "\n") and tt < end:  # ติ๊กทุก 2 ตัว ไม่ถี่เกิน
                     cues.append(("type", tt))
 

@@ -1,0 +1,147 @@
+"""ทำเสียงพากย์ให้คลิปออฟฟิศการ์ตูน (style iso) แล้วจัดเวลาฟองแชตให้ตรงกับเสียง
+
+    python3 office/editor/make_vo.py --plan plan.json --out-plan plan-vo.json --out-audio vo.wav \
+        [--me-ref ref.wav --me-ref-text "ข้อความที่พูดในไฟล์อ้างอิง"]
+
+- เสียงเจ้าของช่อง (speaker "me"): โคลนจากไฟล์เสียงของเจ้าของช่องเอง ด้วย F5-TTS-THAI (รันในเครื่อง)
+  ไม่มี --me-ref → ใช้เสียงสังเคราะห์ผู้หญิงแทน
+- ทีม (edge-tts เสียงไทย ปรับโทนตามนิสัย):
+  boss (หัวหน้าเคน ดุ ห้วน): ชายเสียงต่ำ ช้านิด · may (น้องเมย์ ร่าเริง): หญิงเสียงสูง เร็ว
+  beam (พี่บีม ใจสาว): ชายเสียงสูงขึ้น นุ่ม
+- dialog ใส่ "say": "คำอ่าน" ได้ ถ้าข้อความบนจอมีตัวเลข/อังกฤษ เช่น "6 โมง" → "หกโมง", "AI" → "เอไอ"
+- จัดเวลาใหม่: ฟองแต่ละอันยาวตามเสียงจริง (ฟอง "•••" + เสียง + ค้าง 0.5 วิ) ฉากยืดตามเสียง
+  แล้วเลื่อนฉากถัดไปให้อัตโนมัติ · ความเร็วพิมพ์ของฟองเท่ากับความเร็วพูด ("cps" ต่อฟอง)
+- ห้ามโคลนเสียงคนอื่นที่ไม่ได้อนุญาต — ใช้เฉพาะเสียงของเจ้าของช่องเอง
+"""
+import argparse
+import asyncio
+import copy
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import wave
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from office_vlog import DOTS, parse_dialog  # noqa: E402
+
+SR = 24000
+VOICES = {  # edge-tts
+    "boss": ("th-TH-NiwatNeural", "-8%", "-14Hz"),
+    "may": ("th-TH-PremwadeeNeural", "+10%", "+22Hz"),
+    "beam": ("th-TH-NiwatNeural", "+6%", "+32Hz"),
+    "me": ("th-TH-PremwadeeNeural", "+0%", "+0Hz"),
+}
+HOLD = 0.55  # ค้างฟองหลังพูดจบ
+GAP = 0.15   # เว้นก่อนฟองถัดไป
+
+
+def plain(text):
+    return text.replace("[", "").replace("]", "").replace("\n", " ").strip()
+
+
+def read_wav(path):
+    out = os.path.join(tempfile.mkdtemp(), "x.wav")
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", path, "-ac", "1", "-ar", str(SR), out], check=True)
+    w = wave.open(out)
+    return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+
+
+def trim(x, thr=0.01):
+    idx = np.where(np.abs(x) > thr)[0]
+    if not len(idx):
+        return x
+    return x[max(0, idx[0] - int(0.03 * SR)): idx[-1] + int(0.08 * SR)]
+
+
+def edge_line(text, voice, rate, pitch, path):
+    import certifi
+    if os.path.exists("/root/.ccr/ca-bundle.crt"):  # เครื่องคลาวด์ของทีมผ่าน proxy
+        certifi.where = lambda: "/root/.ccr/ca-bundle.crt"
+    import edge_tts
+
+    async def go():
+        await edge_tts.Communicate(text, voice, rate=rate, pitch=pitch).save(path)
+    asyncio.run(go())
+    return trim(read_wav(path))
+
+
+class Clone:
+    def __init__(self, ref, ref_text):
+        from f5_tts_th.tts import TTS
+        self.tts = TTS(model="v1")
+        self.ref, self.ref_text = ref, ref_text
+
+    def line(self, text, speed=0.9, seed=1234):
+        import torch
+        torch.manual_seed(seed)
+        wav = self.tts.infer(ref_audio=self.ref, ref_text=self.ref_text, gen_text=text, step=32, cfg=2.0, speed=speed)
+        return trim(np.asarray(wav, dtype=np.float32))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--plan", required=True)
+    ap.add_argument("--out-plan", required=True)
+    ap.add_argument("--out-audio", required=True)
+    ap.add_argument("--me-ref")
+    ap.add_argument("--me-ref-text")
+    ap.add_argument("--me-speed", type=float, default=0.9)
+    a = ap.parse_args()
+    plan = json.load(open(a.plan, encoding="utf-8"))
+    new = copy.deepcopy(plan)
+    clone = Clone(a.me_ref, a.me_ref_text) if a.me_ref else None
+    tmp = tempfile.mkdtemp(prefix="vo-")
+    placed = []  # (เวลาเริ่มในคลิป, เสียง)
+    shift = 0.0
+    for si, sc in enumerate(new["scenes"]):
+        old_start, old_end = sc["start"], sc["end"]
+        sc["start"] = old_start + shift
+        cursor = None
+        for di, dg in enumerate(sc.get("dialog", [])):
+            spk = dg.get("speaker", "me")
+            text = dg.get("say") or plain(dg["text"])
+            if spk == "me" and clone:
+                audio = clone.line(text, speed=a.me_speed)
+            else:
+                v, r, p = VOICES.get(spk, VOICES["me"])
+                audio = edge_line(text, v, r, p, os.path.join(tmp, f"{si}-{di}.mp3"))
+            dur = len(audio) / SR
+            at = dg["at"] if cursor is None else max(dg["at"], cursor)
+            if cursor is not None:
+                at = cursor
+            dg["at"] = round(at, 2)
+            dg["until"] = round(at + DOTS + dur + HOLD, 2)
+            n_units = len(parse_dialog(dg["text"]))
+            dg["cps"] = round(n_units / max(0.4, dur * 0.92), 2)
+            cursor = dg["until"] + GAP
+            placed.append((sc["start"] + at + DOTS, audio))
+            print(f"ฉาก {si + 1} {spk:5s} {dur:4.1f} วิ  {text}")
+        need = (cursor - GAP + 0.25) if cursor is not None else (old_end - old_start)
+        for c in sc.get("cards", []):
+            need = max(need, c.get("at", 0) + 1.2)
+        length = max(old_end - old_start, need)
+        sc["end"] = round(sc["start"] + length, 2)
+        shift = sc["end"] - old_end
+    new["duration"] = round(new["scenes"][-1]["end"], 2)
+    track = np.zeros(int((new["duration"] + 1) * SR), np.float32)
+    for t0, au in placed:
+        s = int(t0 * SR)
+        track[s:s + len(au)] += au[: len(track) - s]
+    peak = np.abs(track).max() + 1e-9
+    track = track / peak * 0.89
+    with wave.open(a.out_audio, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((track[: int(new["duration"] * SR)] * 32767).astype(np.int16).tobytes())
+    json.dump(new, open(a.out_plan, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"เสร็จ: {a.out_audio} · {a.out_plan} · ยาว {new['duration']} วิ")
+
+
+if __name__ == "__main__":
+    main()
