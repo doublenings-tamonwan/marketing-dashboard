@@ -17,10 +17,10 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from office_vlog import (F, LINE, OK, PINK_BG, PINK_FG, INK, W, H, draw_plant, monitor_screen, parse_dialog)
 
 C30, S30 = math.cos(math.radians(30)), 0.5
-U = 57          # 1 หน่วยห้อง = 57px
+U = 62          # 1 หน่วยห้อง = 62px (ห้องกว้างเกือบเต็มจอ)
 N = 10          # ห้อง 10x10 หน่วย
-WH = 6.2        # ความสูงผนัง
-CX, OY = 540, 930  # จุดมุมหลังห้อง (0,0,0) บนจอ
+WH = 8.4       # ความสูงผนัง (สูงขึ้นให้ฉากเต็มจอ)
+CX, OY = 540, 880  # จุดมุมหลังห้อง (0,0,0) บนจอ
 T = 0.35        # ความหนาผนัง/พื้น
 
 SAGE_L = (200, 222, 196)   # ผนังซ้าย
@@ -101,6 +101,22 @@ def room_shell(d, sky_time, window=(2.0, 5.2, 2.4, 4.9)):
     poly(d, [(-T, -T, WH), (-T, N, WH), (0, N, WH), (0, 0, WH), (N, 0, WH), (N, -T, WH)], CREAM)
     poly(d, [(-T, N, 0), (0, N, 0), (0, N, WH), (-T, N, WH)], shade(SAGE_L, 0.82))
     poly(d, [(N, -T, 0), (N, 0, 0), (N, 0, WH), (N, -T, WH)], shade(SAGE_R, 0.82))
+    # ธงราวพาสเทลเล็ก ๆ ตามขอบบนผนัง 2 ด้าน
+    cols = (PINK, CREAM, (176, 214, 176), (255, 214, 150))
+    for wall in ("L", "R"):
+        for i in range(12):
+            t0, t1 = 0.3 + i * 0.8, 0.3 + i * 0.8 + 0.6
+            if t1 > N - 0.2:
+                break
+            zt = WH - 0.5 - 0.15 * math.sin(i / 11 * math.pi)
+            if wall == "L":
+                pts = [P(0, t0, zt), P(0, t1, zt), P(0, (t0 + t1) / 2, zt - 0.7)]
+            else:
+                pts = [P(t0, 0, zt), P(t1, 0, zt), P((t0 + t1) / 2, 0, zt - 0.7)]
+            d.polygon(pts, fill=cols[i % 4])
+            d.line(pts + [pts[0]], fill=LINE, width=3)
+        a, b = (P(0, 0.2, WH - 0.5), P(0, N - 0.2, WH - 0.5)) if wall == "L" else (P(0.2, 0, WH - 0.5), P(N - 0.2, 0, WH - 0.5))
+        d.line((a, b), fill=LINE, width=3)
     # หน้าต่างบนผนังซ้าย
     y0, y1, z0, z1 = window
     top, bot = SKY[sky_time]
