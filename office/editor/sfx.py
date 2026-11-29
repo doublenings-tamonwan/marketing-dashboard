@@ -2,7 +2,7 @@
 python3 sfx.py --duration 59.1 --out sfx.wav --cues "whoosh@0.3,hit@8.5,chime@25,tale@32.8,slip@41.5,fail@48,bell@54.6"
 เสียงที่มี: whoosh (วู้บ), hit (ตึ่ง! ตกใจ), chime (ระฆังอบอุ่น), tale (ฟิ้ว~ เปิดนิทาน+คลื่น), slip (ซื้ด~ ลื่น),
           fail (ป๊าบ ป๊าบ ป๊าบ~ เกมแพ้), bell (คลิก+กระดิ่งกดติดตาม),
-          pop (ป๊อป อีโมจิเด้ง), boing (ดึ๋ง), sparkle (วิ้ง ๆ), yay (เย้! คนเชียร์ + แตร + พลุกระดาษ)
+          pop (ป๊อป อีโมจิเด้ง), type (ติ๊กพิมพ์ตัวอักษร เบามาก), ping (แจ้งเตือนแชต ติ๊ด-ติ๊ง), boing (ดึ๋ง), sparkle (วิ้ง ๆ), yay (เย้! คนเชียร์ + แตร + พลุกระดาษ)
 """
 import argparse, wave
 import numpy as np
@@ -122,7 +122,23 @@ def yay():
         y[s0:s0 + len(c)] += 0.25 * c / (np.abs(c).max() + 1e-9)
     return _norm(y, 0.55)
 
-SOUNDS = dict(pop=pop, boing=boing, sparkle=sparkle, yay=yay, whoosh=whoosh, hit=hit, chime=chime, tale=tale, slip=slip, fail=fail, bell=bell)
+def type_():
+    """ติ๊ก เบา ๆ ตอนตัวอักษรขึ้นทีละตัว (เสียงสุ่มสูงต่ำนิด ๆ ให้ไม่ซ้ำ)"""
+    t = _t(0.035)
+    f0 = rng.choice([1180, 1320, 1480, 1240])
+    y = np.sin(2 * np.pi * f0 * t) * _env(t, 0.001, 110) + 0.3 * _bandnoise(len(t), 3000, 7000) * _env(t, 0.0005, 260)
+    return _norm(y, 0.12)
+
+def ping():
+    """แจ้งเตือนแชต ติ๊ด-ติ๊ง"""
+    out = np.zeros(int(SR * 0.6))
+    for f0, st in [(1319, 0.0), (1760, 0.09)]:
+        t = _t(0.45)
+        y = (np.sin(2 * np.pi * f0 * t) + 0.25 * np.sin(4 * np.pi * f0 * t)) * _env(t, 0.002, 9)
+        s0 = int(SR * st); out[s0:s0 + len(y)] += y[:len(out) - s0]
+    return _norm(out, 0.32)
+
+SOUNDS = dict(type=type_, ping=ping, pop=pop, boing=boing, sparkle=sparkle, yay=yay, whoosh=whoosh, hit=hit, chime=chime, tale=tale, slip=slip, fail=fail, bell=bell)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

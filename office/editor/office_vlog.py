@@ -3,7 +3,8 @@
 + กล่องข้อความด้านล่างแบบพิมพ์ทีละตัว (กล่องนี้คือ "ซับ" ไม่ต้องใช้ burn_subs ซ้ำ)
 
 ตัวอย่าง:
-    python3 office/editor/office_vlog.py --plan plan.json --out preview.mp4 [--music chill|cute|none] [--audio vo.wav]
+    python3 office/editor/office_vlog.py --plan plan.json --out preview.mp4 [--music cute|chill|none] [--audio vo.wav] [--no-typing] [--no-sfx]
+เสียง: เพลงร่าเริง + ติ๊กตอนพิมพ์ + แชต ping / notif chime / การ์ดอื่น pop / flash whoosh (การ์ดใส่ "sfx" เปลี่ยนเสียงได้)
 ตัวอย่าง plan: office/templates/office-vlog/plan-example.json  · คู่มือ: office/templates/office-vlog/README.md
 
 plan.json:
@@ -530,7 +531,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--plan", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--music", choices=["chill", "cute", "none"], default="chill")
+    ap.add_argument("--music", choices=["chill", "cute", "none"], default="cute",
+                    help="cute = ร่าเริง (ค่าเริ่มต้น ตั้งแต่ 2026-11-29) | chill = ช้า ๆ | none = ไม่มีเพลง")
+    ap.add_argument("--no-sfx", action="store_true", help="ปิดเสียงประกอบ (พิมพ์/แจ้งเตือน/วู้บ)")
+    ap.add_argument("--no-typing", action="store_true", help="ปิดเฉพาะเสียงติ๊กตอนพิมพ์")
     ap.add_argument("--audio", help="เสียงพากย์ (ถ้ามี) — ผสมกับดนตรี โดยดนตรีเบาลงเหลือ ~20%%")
     ap.add_argument("--cps", type=float, default=16, help="ความเร็วพิมพ์ (ตัวอักษร/วินาที)")
     a = ap.parse_args()
@@ -539,10 +543,25 @@ def main():
     total = float(plan.get("duration", scenes[-1]["end"]))
     cast = Cast()
     built = {}
-    pops = []
+    cues = []  # เสียงประกอบ (name, เวลา)
+    card_sfx = {"chat": "ping", "notif": "chime", "doc": "pop", "sticky": "pop", "counter": "pop"}
     for sc in scenes:
+        if sc.get("flash"):
+            cues.append(("whoosh", max(0, sc["start"] - 0.2)))
         for c in sc.get("cards", []):
-            pops.append(sc["start"] + c.get("at", 0))
+            cues.append((c.get("sfx", card_sfx.get(c.get("type", "chat"), "pop")), sc["start"] + c.get("at", 0)))
+        if a.no_typing:
+            continue
+        dl = sc.get("dialog", [])
+        for di, dg in enumerate(dl):
+            if dg.get("type") is False:
+                continue
+            end = sc["start"] + dg.get("until", sc["end"] - sc["start"])
+            units = [u for u, _ in parse_dialog(dg["text"])]
+            for i, u in enumerate(units):
+                tt = sc["start"] + dg["at"] + i / a.cps
+                if i % 2 == 0 and u not in (" ", "\n") and tt < end:  # ติ๊กทุก 2 ตัว ไม่ถี่เกิน
+                    cues.append(("type", tt))
 
     tmp = tempfile.mkdtemp(prefix="office-")
     silent = os.path.join(tmp, "video.mp4")
@@ -643,27 +662,40 @@ def main():
     if ff.wait() != 0:
         raise SystemExit("ffmpeg failed")
 
-    # เสียง
-    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", silent]
+    # เสียง: ดนตรี + เสียงประกอบ (+ เสียงพากย์)
+    ins, mix = [], []
     if a.music != "none":
         mus = os.path.join(tmp, "music.wav")
-        subprocess.run([sys.executable, os.path.join(HERE, "make_music.py"), "--mood", a.music, "--duration",
-                        f"{total:.2f}", "--out", mus, "--pops", ",".join(f"{p:.2f}" for p in sorted(pops))],
+        subprocess.run([sys.executable, os.path.join(HERE, "make_music.py"), "--mood", a.music,
+                        "--duration", f"{total:.2f}", "--out", mus], check=True)
+        ins.append(mus)
+        mix.append(0.2 if a.audio else 0.7)
+    if not a.no_sfx and cues:
+        sfx = os.path.join(tmp, "sfx.wav")
+        subprocess.run([sys.executable, os.path.join(HERE, "sfx.py"), "--duration", f"{total:.2f}", "--out", sfx,
+                        "--cues", ",".join(f"{n}@{t:.3f}" for n, t in sorted(cues, key=lambda x: x[1]))],
                        check=True)
-        cmd += ["-i", mus]
+        ins.append(sfx)
+        mix.append(0.5 if a.audio else 0.9)
     if a.audio:
-        cmd += ["-i", a.audio]
-    if a.music != "none" and a.audio:
-        cmd += ["-filter_complex", "[1:a]volume=0.2[m];[2:a][m]amix=inputs=2:duration=first:normalize=0[a]",
-                "-map", "0:v", "-map", "[a]"]
-    elif a.music != "none" or a.audio:
-        cmd += ["-map", "0:v", "-map", "1:a"]
+        ins.append(a.audio)
+        mix.append(1.0)
+    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", silent]
+    for p in ins:
+        cmd += ["-i", p]
+    if ins:
+        fc = "".join(f"[{i + 1}:a]aresample=44100,aformat=channel_layouts=stereo,volume={v}[a{i}];"
+                     for i, v in enumerate(mix))
+        fc += "".join(f"[a{i}]" for i in range(len(ins))) + \
+            f"amix=inputs={len(ins)}:duration=longest:normalize=0,alimiter=limit=0.89[a]"
+        cmd += ["-filter_complex", fc, "-map", "0:v", "-map", "[a]"]
     else:
         cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-map", "0:v", "-map", "1:a"]
     cmd += ["-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{total:.3f}", "-movflags", "+faststart", a.out]
     subprocess.run(cmd, check=True)
-    print(f"เสร็จ: {a.out} ({total:.1f} วิ) · เสียงป๊อปตอนการ์ดเด้ง: {', '.join(f'{p:.1f}' for p in sorted(pops))}")
-
+    n_type = sum(1 for n, _ in cues if n == "type")
+    others = ", ".join(f"{n}@{t:.1f}" for n, t in sorted(cues, key=lambda x: x[1]) if n != "type")
+    print(f"เสร็จ: {a.out} ({total:.1f} วิ) · เพลง {a.music} · เสียงพิมพ์ {n_type} ครั้ง · เสียงประกอบ: {others}")
 
 if __name__ == "__main__":
     main()
