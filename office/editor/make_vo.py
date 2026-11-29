@@ -30,9 +30,15 @@ sys.path.insert(0, HERE)
 from office_vlog import DOTS, parse_dialog  # noqa: E402
 
 SR = 24000
+# น้องเมย์: เสียงผู้หญิงสำเร็จรูปของ edge-tts (Premwadee) ใช้ไม่ได้ (2026-11-29 สร้างประโยคใหม่ไม่ได้)
+# → ใช้ F5-TTS-THAI กับเสียงตัวอย่างที่มากับโมเดล (ชุดข้อมูลเปิด CC-BY-4.0) แล้วปรับเสียงสูงขึ้น +2 คีย์
+F5_VOICES = {
+    "may": {"repo_file": "sample/ref_audio.wav",
+            "text": "ฉันเดินทางไปเที่ยวที่จังหวัดเชียงใหม่ในช่วงฤดูหนาวเพื่อสัมผัสอากาศเย็นสบาย",
+            "semitones": 2.0, "speed": 1.0},
+}
 VOICES = {  # edge-tts
     "boss": ("th-TH-NiwatNeural", "-8%", "-14Hz"),
-    "may": ("th-TH-PremwadeeNeural", "+10%", "+22Hz"),
     "beam": ("th-TH-NiwatNeural", "+6%", "+32Hz"),
     "me": ("th-TH-PremwadeeNeural", "+0%", "+0Hz"),
 }
@@ -84,11 +90,34 @@ class Clone:
         self.tts = TTS(model="v1")
         self.ref, self.ref_text = ref, ref_text
 
-    def line(self, text, speed=0.9, seed=1234):
+    def line(self, text, speed=0.9, seed=1234, ref=None, ref_text=None):
         import torch
         torch.manual_seed(seed)
-        wav = self.tts.infer(ref_audio=self.ref, ref_text=self.ref_text, gen_text=text, step=32, cfg=2.0, speed=speed)
+        wav = self.tts.infer(ref_audio=ref or self.ref, ref_text=ref_text or self.ref_text, gen_text=text,
+                             step=32, cfg=2.0, speed=speed)
         return trim(np.asarray(wav, dtype=np.float32))
+
+
+def pitch_shift(x, semitones):
+    """ปรับเสียงสูง/ต่ำ โดยคงความเร็วเดิม (ffmpeg asetrate + atempo)"""
+    if not semitones:
+        return x
+    r = 2 ** (semitones / 12)
+    d = tempfile.mkdtemp()
+    src, dst = os.path.join(d, "a.wav"), os.path.join(d, "b.wav")
+    with wave.open(src, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, "-af",
+                    f"asetrate={SR * r:.0f},aresample={SR},atempo={1 / r:.4f}", dst], check=True)
+    return read_wav(dst)
+
+
+def f5_ref(spec):
+    from huggingface_hub import hf_hub_download
+    return hf_hub_download("VIZINTZOR/F5-TTS-THAI", spec["repo_file"])
 
 
 def main():
@@ -99,10 +128,15 @@ def main():
     ap.add_argument("--me-ref")
     ap.add_argument("--me-ref-text")
     ap.add_argument("--me-speed", type=float, default=0.9)
+    ap.add_argument("--cache", help="โฟลเดอร์เก็บเสียงรายประโยค (รันซ้ำไม่ต้องสร้างใหม่ + ส่งให้เจ้าของช่องฟังทีละประโยค)")
     a = ap.parse_args()
     plan = json.load(open(a.plan, encoding="utf-8"))
     new = copy.deepcopy(plan)
-    clone = Clone(a.me_ref, a.me_ref_text) if a.me_ref else None
+    clone = None
+    cache = a.cache
+    if cache:
+        os.makedirs(cache, exist_ok=True)
+    import hashlib
     tmp = tempfile.mkdtemp(prefix="vo-")
     placed = []  # (เวลาเริ่มในคลิป, เสียง)
     shift = 0.0
@@ -113,11 +147,30 @@ def main():
         for di, dg in enumerate(sc.get("dialog", [])):
             spk = dg.get("speaker", "me")
             text = dg.get("say") or plain(dg["text"])
-            if spk == "me" and clone:
-                audio = clone.line(text, speed=a.me_speed)
+            use_clone = (spk == "me" and a.me_ref) or spk in F5_VOICES
+            key = hashlib.md5(f"{spk}|{text}|{use_clone}|{a.me_speed}|{VOICES.get(spk)}".encode()).hexdigest()[:10]
+            cpath = os.path.join(cache, f"s{si + 1}-{di + 1}-{spk}-{key}.wav") if cache else None
+            if cpath and os.path.exists(cpath):
+                audio = read_wav(cpath)
             else:
-                v, r, p = VOICES.get(spk, VOICES["me"])
-                audio = edge_line(text, v, r, p, os.path.join(tmp, f"{si}-{di}.mp3"))
+                if use_clone:
+                    if clone is None:
+                        clone = Clone(a.me_ref, a.me_ref_text)
+                    if spk in F5_VOICES:
+                        fv = F5_VOICES[spk]
+                        audio = pitch_shift(clone.line(text, speed=fv["speed"], ref=f5_ref(fv), ref_text=fv["text"]),
+                                            fv["semitones"])
+                    else:
+                        audio = clone.line(text, speed=a.me_speed)
+                else:
+                    v, r, p = VOICES.get(spk, VOICES["me"])
+                    audio = edge_line(text, v, r, p, os.path.join(tmp, f"{si}-{di}.mp3"))
+                if cpath:
+                    with wave.open(cpath, "wb") as w:
+                        w.setnchannels(1)
+                        w.setsampwidth(2)
+                        w.setframerate(SR)
+                        w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
             dur = len(audio) / SR
             at = dg["at"] if cursor is None else max(dg["at"], cursor)
             if cursor is not None:
