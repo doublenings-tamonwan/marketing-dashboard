@@ -261,6 +261,48 @@ def _face_and_hair(im, d, face):
 
 
 
+def draw_photo_me(head, pose="stand", height=820, sticker=True, outfit="casual", skin=None, head_w=400, tilt=0):
+    """ตัวการ์ตูน (ตัวเดียวกับน้องนางางิ) + หัวเป็นรูปหน้าจริงที่ไดคัทแล้ว (สไตล์หัวโตแบบชิบิ)
+    head: PIL RGBA จาก face_cutout.py · skin: สีผิวของมือ (ไม่ใส่ = ดึงจากรูปหน้า) · tilt: เอียงหัว (องศา)"""
+    global SKIN
+    old = SKIN
+    if skin is None:
+        a = head.convert("RGBA").resize((40, 40))
+        px = [p[:3] for p in a.crop((12, 14, 28, 30)).getdata() if p[3] > 200]
+        skin = tuple(int(sum(c[i] for c in px) / max(1, len(px))) for i in range(3)) if px else old
+        skin = tuple(min(255, int(v * 1.04 + 6)) for v in skin)  # สว่างขึ้นนิดให้เข้ากับการ์ตูน
+    SKIN = skin
+    try:
+        im = Image.new("RGBA", (BW * S, BH * S), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        _school_body(d) if outfit == "school" else _casual_body(d)
+        L, R = (198, 505), (402, 505)
+        arms = {"stand": [(L, (186, 600)), (R, (414, 600))],
+                "wave": [(L, (186, 600)), (R, (478, 372))],
+                "point": [(L, (186, 600)), (R, (520, 470))],
+                "think": [(L, (186, 600)), (R, (338, 448))],
+                "cheer": [(L, (116, 360)), (R, (484, 360))]}[pose]
+        under = [ab for ab in arms if ab[1][1] >= 470]   # แขนที่อยู่ต่ำ วาดก่อนหัว
+        over = [ab for ab in arms if ab[1][1] < 470]     # แขนที่ยกขึ้น วาดทับหัว
+        for a_, b_ in under:
+            _arm(d, a_, b_, sleeve=BLAZER if outfit == "school" else None)
+        if pose == "point":
+            _arm(d, (530, 462), (562, 446), w=11)
+        hw = head_w * S
+        hh = int(head.height * hw / head.width)
+        h = head.resize((hw, hh), Image.LANCZOS)
+        if tilt:
+            h = h.rotate(tilt, resample=Image.BICUBIC, expand=True)
+        cy_bottom = 492 * S  # คอวางบนปกเสื้อ
+        im.alpha_composite(h, (int(300 * S - h.width / 2), max(0, int(cy_bottom - h.height))))
+        d = ImageDraw.Draw(im)
+        for a_, b_ in over:
+            _arm(d, a_, b_, sleeve=BLAZER if outfit == "school" else None)
+        return _finish(im, height, sticker)
+    finally:
+        SKIN = old
+
+
 def _finish(im, height, sticker):
     out = im.resize((BW, BH), Image.LANCZOS)
     if sticker:  # ขอบสติกเกอร์ขาว + เงานุ่ม

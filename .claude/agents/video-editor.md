@@ -58,6 +58,7 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 `python3 office/editor/office_vlog.py --plan plan.json --out preview.mp4 [--music office|cute|chill|none] [--audio vo.wav]`
 - เสียงค่าเริ่มต้น (เจ้าของช่องเลือก 2026-11-29): เพลงลูฟายเปียโนน่ารัก (`office`) + ติ๊กตอนพิมพ์ + เสียงแชต/แจ้งเตือน/วู้บเปลี่ยนฉาก
 - คู่มือ + โครง 3 ฉาก: `office/templates/office-vlog/README.md` · ตัวอย่าง plan: `office/templates/office-vlog/plan-example.json`
+- หน้าจริงไดคัทแทนน้องนางางิ: `face_cutout.py` แล้วใส่ `"me"` ใน plan (ดู README หัวข้อ "ใช้หน้าจริง")
 - กล่องข้อความด้านล่างคือซับแล้ว **ไม่ต้องใช้ burn_subs ซ้ำ** · ใช้กับหัวข้อชีวิตพนักงานประจำ/ทริค AI
 
 ## หน้าปก

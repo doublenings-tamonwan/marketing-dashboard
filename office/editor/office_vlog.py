@@ -45,7 +45,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from character import draw_nagaji  # noqa: E402
+from character import draw_nagaji, draw_photo_me  # noqa: E402
 
 FONTS = os.path.join(HERE, "..", "assets", "fonts")
 W, H, FPS = 1080, 1920, 30
@@ -507,13 +507,32 @@ def render_dialog(dg, n_show, blink):
 
 # ---------------------------------------------------------------- ตัวละคร
 class Cast:
-    def __init__(self):
+    """me = {"photo": "me-smile.png", "faces": {"talk": "me-talk.png", "surprised": "me-wow.png"}}
+    ถ้ามี me → ใช้หน้าจริงที่ไดคัทแล้ว (face_cutout.py) บนตัวการ์ตูน แทนน้องนางางิ"""
+
+    def __init__(self, me=None, base=""):
         self.cache = {}
+        self.me = me
+        self.heads = {}
+        if me:
+            def ld(p):
+                return Image.open(p if os.path.isabs(p) else os.path.join(base, p)).convert("RGBA")
+            self.heads["default"] = ld(me["photo"])
+            for k, v in me.get("faces", {}).items():
+                self.heads[k] = ld(v)
+
+    def has_face(self, face):
+        return not self.me or face in self.heads
 
     def nagaji(self, pose, face, height, outfit):
         key = ("n", pose, face, height, outfit)
         if key not in self.cache:
-            self.cache[key] = draw_nagaji(pose=pose, face=face, height=height, outfit=outfit)
+            if self.me:
+                head = self.heads.get(face, self.heads["default"])
+                self.cache[key] = draw_photo_me(head, pose=pose, height=height, outfit=outfit,
+                                                head_w=self.me.get("head_w", 400))
+            else:
+                self.cache[key] = draw_nagaji(pose=pose, face=face, height=height, outfit=outfit)
         return self.cache[key]
 
     def cow(self, spec, talk, height):
@@ -525,6 +544,14 @@ class Cast:
                     kw[k] = hexcol(spec[k])
             self.cache[key] = draw_coworker(**kw)
         return self.cache[key]
+
+
+def talk_wiggle(img, t, on):
+    """หน้าจริงขยับปากไม่ได้ → ตอนพูดให้ตัวโยกซ้ายขวา + เด้งเบา ๆ แทน"""
+    if not on:
+        return img, 0
+    ang = math.sin(t * 11) * 2.5
+    return img.rotate(ang, resample=Image.BICUBIC, center=(img.width / 2, img.height)), -abs(math.sin(t * 11)) * 8
 
 
 def main():
@@ -541,7 +568,7 @@ def main():
     plan = json.load(open(a.plan, encoding="utf-8"))
     scenes = plan["scenes"]
     total = float(plan.get("duration", scenes[-1]["end"]))
-    cast = Cast()
+    cast = Cast(plan.get("me"), os.path.dirname(os.path.abspath(a.plan)))
     built = {}
     cues = []  # เสียงประกอบ (name, เวลา)
     card_sfx = {"chat": "ping", "notif": "chime", "doc": "pop", "sticky": "pop", "counter": "pop"}
@@ -608,13 +635,15 @@ def main():
                 paste_center(frame, img, others[i], 930 + hop + math.sin(t * 2 + i) * 4)
             face = "talk" if (mouth_open and speaker == "me") else sc.get("face", "smile")
             img = cast.nagaji(sc.get("pose", "stand"), face, 600 if n < 4 else 520, sc.get("outfit", "casual"))
-            paste_center(frame, img, xs[me_slot], 960 + bob)
+            img, dy = talk_wiggle(img, t, typing and speaker == "me" and cast.me and not cast.has_face("talk"))
+            paste_center(frame, img, xs[me_slot], 960 + bob + dy)
         elif kind == "desk":
             face = "talk" if (mouth_open and speaker == "me") else sc.get("face", "smile")
             if not typing and int(t * FPS) % 100 in (0, 1, 2) and sc.get("face", "smile") == "smile":
                 face = "happy"  # กะพริบตา
             img = cast.nagaji(sc.get("pose", "stand"), face, 860, sc.get("outfit", "casual"))
-            paste_center(frame, img, 640, 830 + bob)
+            img, dy = talk_wiggle(img, t, typing and speaker == "me" and cast.me and not cast.has_face("talk"))
+            paste_center(frame, img, 640, 830 + bob + dy)
         frame.alpha_composite(fg)
 
         # ซูมช้า ๆ ทั้งฉาก
