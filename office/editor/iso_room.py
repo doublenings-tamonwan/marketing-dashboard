@@ -17,10 +17,10 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from office_vlog import (F, LINE, OK, PINK_BG, PINK_FG, INK, W, H, draw_plant, monitor_screen, parse_dialog)
 
 C30, S30 = math.cos(math.radians(30)), 0.5
-U = 62          # 1 หน่วยห้อง = 62px (ห้องกว้างเกือบเต็มจอ)
+U = 54          # 1 หน่วยห้อง = 54px (เว้นขอบซ้ายขวา ~55px ให้ยังเห็นเป็นกล่องลอย)
 N = 10          # ห้อง 10x10 หน่วย
 WH = 8.4       # ความสูงผนัง (สูงขึ้นให้ฉากเต็มจอ)
-CX, OY = 540, 880  # จุดมุมหลังห้อง (0,0,0) บนจอ
+CX, OY = 540, 950  # จุดมุมหลังห้อง (0,0,0) บนจอ
 T = 0.35        # ความหนาผนัง/พื้น
 
 SAGE_L = (200, 222, 196)   # ผนังซ้าย
