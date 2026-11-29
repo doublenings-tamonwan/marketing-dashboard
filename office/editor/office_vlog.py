@@ -3,8 +3,8 @@
 + กล่องข้อความด้านล่างแบบพิมพ์ทีละตัว (กล่องนี้คือ "ซับ" ไม่ต้องใช้ burn_subs ซ้ำ)
 
 ตัวอย่าง:
-    python3 office/editor/office_vlog.py --plan plan.json --out preview.mp4 [--music cute|chill|none] [--audio vo.wav] [--no-typing] [--no-sfx]
-เสียง: เพลงร่าเริง + ติ๊กตอนพิมพ์ + แชต ping / notif chime / การ์ดอื่น pop / flash whoosh (การ์ดใส่ "sfx" เปลี่ยนเสียงได้)
+    python3 office/editor/office_vlog.py --plan plan.json --out preview.mp4 [--music office|cute|chill|none] [--audio vo.wav] [--no-typing] [--no-sfx]
+เสียง: ลูฟายเปียโน (office) + ติ๊กตอนพิมพ์ + แชต ping / notif chime / การ์ดอื่น pop / flash whoosh (การ์ดใส่ "sfx" เปลี่ยนเสียงได้)
 ตัวอย่าง plan: office/templates/office-vlog/plan-example.json  · คู่มือ: office/templates/office-vlog/README.md
 
 plan.json:
@@ -531,8 +531,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--plan", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--music", choices=["chill", "cute", "none"], default="cute",
-                    help="cute = ร่าเริง (ค่าเริ่มต้น ตั้งแต่ 2026-11-29) | chill = ช้า ๆ | none = ไม่มีเพลง")
+    ap.add_argument("--music", choices=["office", "cute", "chill", "none"], default="office",
+                    help="office = ลูฟายนุ่ม ๆ + เปียโนน่ารัก (ค่าเริ่มต้น) | cute = อูคูเลเล่ร่าเริง | chill = ช้า ๆ | none")
     ap.add_argument("--no-sfx", action="store_true", help="ปิดเสียงประกอบ (พิมพ์/แจ้งเตือน/วู้บ)")
     ap.add_argument("--no-typing", action="store_true", help="ปิดเฉพาะเสียงติ๊กตอนพิมพ์")
     ap.add_argument("--audio", help="เสียงพากย์ (ถ้ามี) — ผสมกับดนตรี โดยดนตรีเบาลงเหลือ ~20%%")

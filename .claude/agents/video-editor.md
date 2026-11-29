@@ -25,7 +25,7 @@ tools: Read, Write, Edit, Bash, Glob, Grep
    ครอบคำสำคัญ **1 คำต่อซับ** ด้วย `[ ]` เช่น `"เดินริมน้ำ…\n[ใจฟู]แบบงง ๆ"` → แถบป้ายชมพู
    **ห้ามใช้ฟิลเตอร์ `ass`/`subtitles` ของ ffmpeg กับภาษาไทย** — libass ทำวรรณยุกต์บนสระบนหาย ("เดี๋ยว"→"เดียว", "ที่"→"ที")
 5. **เสียง**: ทำตามที่เจ้าของช่องขอ
-   - เพลง: `python3 office/editor/make_music.py --mood chill --duration <วินาที> --out music.wav --pops <เวลาซับเปลี่ยน>` (`--mood cute` = ร่าเริง)
+   - เพลง: `python3 office/editor/make_music.py --mood chill --duration <วินาที> --out music.wav --pops <เวลาซับเปลี่ยน>` (`--mood cute` = ร่าเริง, `--mood office` = ลูฟายเปียโนน่ารัก)
    - ไม่เอาเพลง: ใช้ `--mute`
    - **ห้ามใช้เพลงจากคลิปต้นฉบับหรือเพลงจากเน็ต** ที่ยังไม่รู้สิทธิ์
    - มีเสียงพากย์: ให้เสียงพูดดังกว่าเพลง (เพลงลดเหลือ ~20%) — มิกซ์ด้วย ffmpeg `amix` ก่อน แล้วส่งเป็น `--audio`
@@ -55,8 +55,8 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 - มีเสียงพากย์: ปรับเวลา start/countdown/reveal ใน plan ให้ตรงท่อนพูด (หาท่อนจากความดังเหมือนคลิปพากย์)
 
 ## คลิปออฟฟิศการ์ตูน (animated office vlog — ไม่ต้องมีฟุตเทจ)
-`python3 office/editor/office_vlog.py --plan plan.json --out preview.mp4 [--music cute|chill|none] [--audio vo.wav]`
-- เสียงค่าเริ่มต้น (เจ้าของช่องเลือก 2026-11-29): เพลงร่าเริง + ติ๊กตอนพิมพ์ + เสียงแชต/แจ้งเตือน/วู้บเปลี่ยนฉาก
+`python3 office/editor/office_vlog.py --plan plan.json --out preview.mp4 [--music office|cute|chill|none] [--audio vo.wav]`
+- เสียงค่าเริ่มต้น (เจ้าของช่องเลือก 2026-11-29): เพลงลูฟายเปียโนน่ารัก (`office`) + ติ๊กตอนพิมพ์ + เสียงแชต/แจ้งเตือน/วู้บเปลี่ยนฉาก
 - คู่มือ + โครง 3 ฉาก: `office/templates/office-vlog/README.md` · ตัวอย่าง plan: `office/templates/office-vlog/plan-example.json`
 - กล่องข้อความด้านล่างคือซับแล้ว **ไม่ต้องใช้ burn_subs ซ้ำ** · ใช้กับหัวข้อชีวิตพนักงานประจำ/ทริค AI
 
