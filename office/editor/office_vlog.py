@@ -696,6 +696,28 @@ def iso_frame(sc, si, t, tl, cast, built, cache, cps):
     layer.alpha_composite(fg)
     if "glow" in sp:
         layer.alpha_composite(sp["glow"])
+    tp = sc.get("team_pop")
+    if tp and kind == "desk":  # ทีมเด้งเข้ามาฉลอง (ถือแก้ว กระโดดเชียร์)
+        import iso_room as ir2
+        spots_ = [ir2.P(*xy) for xy in ((2.0, 8.6), (7.6, 7.2), (8.6, 3.6))]
+        for k_, who in enumerate(tp.get("who", [])[:3]):
+            el = tl - tp["at"] - k_ * TEAM_STAGGER
+            if el < 0:
+                continue
+            key = ("team", who)
+            if key not in cache:
+                body = cast.cow({"id": who, "preset": who}, False, 330)
+                g = _glass((255, 214, 120) if k_ % 2 else (255, 170, 200)).resize((60, 100), Image.LANCZOS)
+                g = g.rotate(-15, resample=Image.BICUBIC, expand=True)
+                im_ = Image.new("RGBA", (body.width + 60, body.height + 20), (0, 0, 0, 0))
+                im_.alpha_composite(body, (0, 20))
+                im_.alpha_composite(g, (body.width - 40, int(body.height * 0.5)))
+                cache[key] = im_
+            im_ = cache[key]
+            pk = ease_back(min(1.0, el / 0.35))
+            hop = -abs(math.sin((el - 0.35) * 7)) * 22 if el > 0.35 else (1 - pk) * 160
+            fx_, fy_ = spots_[k_]
+            paste_center(layer, im_, fx_, fy_ - im_.height / 2 + 18 + hop, 0.3 + 0.7 * pk, min(1.0, el / 0.12))
     frame = sp["grad"].copy()
     k = min(1.0, tl / 0.4)
     if k < 1:  # ห้องเด้งเข้ามา
@@ -749,6 +771,7 @@ def iso_frame(sc, si, t, tl, cast, built, cache, cps):
     return frame
 
 
+TEAM_STAGGER = 0.15  # ทีมเด้งเข้าทีละคน
 CHEERS_HIT = 0.38  # เวลาที่แก้วกระทบกัน (นับจากเริ่มเอฟเฟกต์)
 CONFETTI_COLS = [(255, 107, 129), (255, 166, 77), (255, 214, 79), (110, 210, 130), (90, 176, 255),
                  (170, 120, 255), (255, 150, 200)]
@@ -881,6 +904,10 @@ def main():
             cues.append(("whoosh", max(0, sc["start"] - 0.2)))
         for c in sc.get("cards", []):
             cues.append((c.get("sfx", card_sfx.get(c.get("type", "chat"), "pop")), sc["start"] + c.get("at", 0)))
+        tp = sc.get("team_pop")
+        if tp:
+            for k_ in range(len(tp.get("who", []))):
+                cues.append(("boing" if k_ == 0 else "pop", sc["start"] + tp["at"] + k_ * TEAM_STAGGER))
         for fx in sc.get("fx", []):  # เอฟเฟกต์ฉลอง
             if fx["type"] == "confetti":
                 cues.append(("yay", sc["start"] + fx["at"]))

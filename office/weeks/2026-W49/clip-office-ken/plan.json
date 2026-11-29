@@ -267,7 +267,15 @@
      "type": "confetti",
      "at": 3.8
     }
-   ]
+   ],
+   "team_pop": {
+    "at": 2.85,
+    "who": [
+     "may",
+     "beam",
+     "boss"
+    ]
+   }
   }
  ],
  "dev": true
