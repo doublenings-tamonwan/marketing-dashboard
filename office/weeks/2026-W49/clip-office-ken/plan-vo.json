@@ -1,7 +1,7 @@
 {
  "title": "บั๊กด่วน 16:55 วันศุกร์",
  "style": "iso",
- "duration": 43.02,
+ "duration": 42.12,
  "me": {
   "photo": "/home/user/marketing-dashboard/office/assets/me/smile.png",
   "faces": {
@@ -13,7 +13,7 @@
  "scenes": [
   {
    "start": 0.0,
-   "end": 8.29,
+   "end": 8.16,
    "bg": "desk",
    "time": "evening",
    "monitor": "error",
@@ -40,18 +40,18 @@
    "dialog": [
     {
      "at": 0.2,
-     "until": 3.63,
+     "until": 3.5,
      "speaker": "me",
      "name": "ฉัน",
      "note": "(คิดในใจ)",
      "text": "อีก 5 นาที\nได้[กลับบ้าน]แล้ว",
      "say": "อีกห้านาที… ได้กลับบ้านแล้ว!",
      "emo": "happy",
-     "cps": 8.94
+     "cps": 9.46
     },
     {
-     "at": 3.78,
-     "until": 8.04,
+     "at": 3.65,
+     "until": 7.91,
      "speaker": "me",
      "name": "ฉัน",
      "note": "(คิดในใจ)",
@@ -63,8 +63,8 @@
    ]
   },
   {
-   "start": 8.29,
-   "end": 21.99,
+   "start": 8.16,
+   "end": 21.86,
    "bg": "meeting",
    "time": "evening",
    "flash": true,
@@ -142,8 +142,8 @@
    ]
   },
   {
-   "start": 21.99,
-   "end": 38.54,
+   "start": 21.86,
+   "end": 37.93,
    "bg": "screen",
    "time": "evening",
    "monitor": "code",
@@ -188,17 +188,17 @@
    "dialog": [
     {
      "at": 0.3,
-     "until": 5.75,
+     "until": 5.66,
      "speaker": "me",
      "name": "ฉัน",
      "text": "ทำแค่[3 ขั้น]\nแต่ห้ามแปะของลับ\nเช็กกฎบริษัทก่อน",
      "say": "ทำแค่สามขั้น! แต่ห้ามแปะของลับนะ เช็กกฎบริษัทก่อน",
      "emo": "excited",
-     "cps": 8.31
+     "cps": 8.48
     },
     {
-     "at": 5.9,
-     "until": 11.03,
+     "at": 5.81,
+     "until": 10.94,
      "speaker": "me",
      "name": "ฉัน",
      "text": "AI ก็[พลาด]ได้\nอ่านโค้ด รันเทสต์\nก่อน merge เสมอ",
@@ -207,20 +207,20 @@
      "cps": 10.26
     },
     {
-     "at": 11.18,
-     "until": 16.3,
+     "at": 11.09,
+     "until": 15.82,
      "speaker": "me",
      "name": "ฉัน",
      "text": "อยากได้คำสั่งนี้\nพิมพ์[บั๊ก]ในเมนต์\nเดี๋ยวส่งให้",
      "say": "อยากได้คำสั่งนี้ พิมพ์คำว่า บั๊ก ในเมนต์ เดี๋ยวส่งให้นะ!",
      "emo": "happy",
-     "cps": 8.19
+     "cps": 9.03
     }
    ]
   },
   {
-   "start": 38.54,
-   "end": 43.02,
+   "start": 37.93,
+   "end": 42.12,
    "bg": "desk",
    "time": "night",
    "monitor": "code",
@@ -249,13 +249,13 @@
    "dialog": [
     {
      "at": 0.4,
-     "until": 4.23,
+     "until": 3.94,
      "speaker": "me",
      "name": "ฉัน",
      "text": "18:10 ปิดคอม\nได้[กลับบ้าน]แล้ว",
      "say": "หกโมงสิบ ปิดคอม… ได้กลับบ้านแล้ว!",
      "emo": "happy",
-     "cps": 8.85
+     "cps": 9.85
     }
    ]
   }
