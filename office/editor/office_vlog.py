@@ -719,6 +719,15 @@ def iso_frame(sc, si, t, tl, cast, built, cache, cps):
             img = cache.setdefault(("isocard", si, ci), ir.sticker(render_card(dict(c, tilt=0), 0), tilt))
         paste_center(frame, img, cx, cy + math.sin(t * 2 + ci) * 5, (0.4 + 0.6 * ease_back(kk)) * out_k,
                      min(1, kk * 2) * out_k)
+    # เอฟเฟกต์ฉลอง (พลุกระดาษ / ชนแก้ว)
+    for fi_, fx in enumerate(sc.get("fx", [])):
+        el = tl - fx["at"]
+        if el < 0:
+            continue
+        if fx["type"] == "confetti" and el < fx.get("dur", 2.6):
+            draw_confetti(frame, el, seed=si * 10 + fi_)
+        elif fx["type"] == "cheers" and el < fx.get("dur", 2.4):
+            draw_cheers(frame, el, fx.get("x", W / 2), fx.get("y", 520), cache)
     # ฟองแชต
     if active:
         di, dg = active
@@ -738,6 +747,100 @@ def iso_frame(sc, si, t, tl, cast, built, cache, cps):
         else:  # ไม่มีตัวละครในฉาก (จอคอม) → ฟองด้านล่างไม่มีหาง
             ir.place_bubble(frame, img, W / 2, 1440, mine=mine, scale=pop, tail=False)
     return frame
+
+
+CHEERS_HIT = 0.38  # เวลาที่แก้วกระทบกัน (นับจากเริ่มเอฟเฟกต์)
+CONFETTI_COLS = [(255, 107, 129), (255, 166, 77), (255, 214, 79), (110, 210, 130), (90, 176, 255),
+                 (170, 120, 255), (255, 150, 200)]
+
+
+def draw_confetti(frame, el, seed=0, n=110):
+    """พลุกระดาษปาร์ตี้: ยิงขึ้นจากมุมล่างซ้าย-ขวา แล้วโปรยลง หมุนวิ้ง ๆ"""
+    import random
+    rnd = random.Random(seed)
+    d = ImageDraw.Draw(frame)
+    for i in range(n):
+        side = -1 if i % 2 else 1
+        x0 = W / 2 + side * rnd.uniform(380, 520)
+        y0 = H * rnd.uniform(0.55, 0.7)
+        vx = -side * rnd.uniform(120, 520)
+        vy = -rnd.uniform(1100, 1700)
+        t = el
+        drag = math.exp(-1.6 * t)
+        x = x0 + vx * (1 - drag) / 1.6 + math.sin(t * 6 + i) * 18
+        y = y0 + vy * (1 - drag) / 1.6 + 420 * t * t
+        if y > H + 40:
+            continue
+        a = max(0.0, min(1.0, (2.6 - t) / 0.6))
+        col = CONFETTI_COLS[i % len(CONFETTI_COLS)] + (int(255 * a),)
+        ang = t * rnd.uniform(4, 10) + i
+        w_, h_ = (16, 8) if i % 3 else (10, 10)
+        cs, sn = math.cos(ang), math.sin(ang) * (0.3 + 0.7 * abs(math.sin(t * 5 + i)))
+        pts = [(x + px * cs - py * sn, y + px * sn + py * cs) for px, py in
+               ((-w_, -h_), (w_, -h_), (w_, h_), (-w_, h_))]
+        if i % 5 == 0:
+            d.ellipse((x - 7, y - 7, x + 7, y + 7), fill=col)
+        else:
+            d.polygon(pts, fill=col)
+
+
+def _glass(fill_col=(255, 214, 120)):
+    """แก้วการ์ตูนขอบสติกเกอร์ (ใช้ชนแก้ว)"""
+    S2 = 3
+    im = Image.new("RGBA", (120 * S2, 200 * S2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    p = lambda pts: [(x * S2, y * S2) for x, y in pts]  # noqa: E731
+    d.polygon(p([(20, 20), (100, 20), (88, 150), (32, 150)]), fill=(240, 250, 255))
+    d.polygon(p([(26, 62), (94, 62), (88, 150), (32, 150)]), fill=fill_col)
+    for k in range(5):
+        x, y = 40 + k * 10, 120 - (k % 3) * 22
+        d.ellipse(p([(x - 4, y - 4), (x + 4, y + 4)]), fill=(255, 255, 255))
+    d.line(p([(20, 20), (100, 20), (88, 150), (32, 150), (20, 20)]), fill=LINE, width=6 * S2)
+    d.rectangle(p([(54, 150), (66, 180)]), fill=(240, 250, 255), outline=LINE, width=4 * S2)
+    d.rounded_rectangle(p([(30, 176), (90, 190)]), radius=6 * S2, fill=(240, 250, 255), outline=LINE, width=4 * S2)
+    im = im.resize((120, 200), Image.LANCZOS)
+    a = im.getchannel("A").point(lambda v: 255 if v > 20 else 0).filter(ImageFilter.MaxFilter(11))
+    out = Image.new("RGBA", im.size, (255, 255, 255, 0))
+    out.putalpha(a)
+    out.alpha_composite(im)
+    return out
+
+
+def draw_cheers(frame, el, cx, cy, cache):
+    """แก้ว 2 ใบเด้งเข้ามาชนกัน → ประกายแตก + ป้าย "เย้!" """
+    if "glassL" not in cache:
+        cache["glassL"] = _glass((255, 214, 120))
+        cache["glassR"] = _glass((255, 170, 200))
+    k = min(1.0, el / CHEERS_HIT)
+    swing = ease(k)
+    after = max(0.0, el - CHEERS_HIT)
+    bounce = math.exp(-after * 6) * math.sin(after * 30) * 6 if after > 0 else 0
+    alpha = min(1.0, el / 0.12) * max(0.0, min(1.0, (2.4 - el) / 0.4))
+    for side, key in ((-1, "glassL"), (1, "glassR")):
+        g = cache[key].rotate(side * -(35 - 20 * swing) + side * bounce, resample=Image.BICUBIC, expand=True)
+        x = cx + side * (260 - 185 * swing)
+        paste_center(frame, g, x, cy + 30 * (1 - swing), 0.8 + 0.2 * ease_back(k), alpha)
+    if after > 0:
+        d = ImageDraw.Draw(frame)
+        r = 60 + after * 320
+        fade = int(255 * max(0.0, 1 - after / 0.7))
+        for i in range(10):
+            ang = i * math.pi / 5
+            x1, y1 = cx + math.cos(ang) * r * 0.55, cy - 60 + math.sin(ang) * r * 0.55
+            x2, y2 = cx + math.cos(ang) * r, cy - 60 + math.sin(ang) * r
+            d.line((x1, y1, x2, y2), fill=(255, 200, 80, fade), width=8)
+        kk = min(1.0, after / 0.25)
+        tag = cache.get("yay_tag")
+        if tag is None:
+            f = F("Prompt-SemiBold.ttf", 64)
+            tw = int(f.getlength("เย้! ปิดบั๊กได้แล้ว")) + 70
+            tag = Image.new("RGBA", (tw + 12, 120), (0, 0, 0, 0))
+            td = ImageDraw.Draw(tag)
+            td.rounded_rectangle((8, 12, tw + 8, 112), radius=50, fill=(0, 0, 0, 40))
+            td.rounded_rectangle((0, 0, tw, 100), radius=50, fill=(255, 214, 79), outline=LINE, width=6)
+            td.text((tw / 2, 50), "เย้! ปิดบั๊กได้แล้ว", font=f, fill=INK, anchor="mm")
+            cache["yay_tag"] = tag = tag.rotate(-4, resample=Image.BICUBIC, expand=True)
+        paste_center(frame, tag, cx, cy - 210, 0.5 + 0.5 * ease_back(kk), alpha * min(1, after / 0.1))
 
 
 def talk_wiggle(img, t, on):
@@ -778,6 +881,13 @@ def main():
             cues.append(("whoosh", max(0, sc["start"] - 0.2)))
         for c in sc.get("cards", []):
             cues.append((c.get("sfx", card_sfx.get(c.get("type", "chat"), "pop")), sc["start"] + c.get("at", 0)))
+        for fx in sc.get("fx", []):  # เอฟเฟกต์ฉลอง
+            if fx["type"] == "confetti":
+                cues.append(("yay", sc["start"] + fx["at"]))
+            elif fx["type"] == "cheers":
+                cues.append(("whoosh", sc["start"] + fx["at"]))
+                cues.append(("clink", sc["start"] + fx["at"] + CHEERS_HIT))
+                cues.append(("sparkle", sc["start"] + fx["at"] + CHEERS_HIT + 0.05))
         if a.no_typing:
             continue
         dl = sc.get("dialog", [])

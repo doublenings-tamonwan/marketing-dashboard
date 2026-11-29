@@ -213,6 +213,8 @@ def main():
         need = (cursor - GAP + 0.25) if cursor is not None else (old_end - old_start)
         for c in sc.get("cards", []):
             need = max(need, c.get("at", 0) + 1.2)
+        for fx in sc.get("fx", []):  # เอฟเฟกต์ฉลองต้องเล่นจบในฉาก
+            need = max(need, fx["at"] + fx.get("dur", 2.4))
         length = max(old_end - old_start, need)
         sc["end"] = round(sc["start"] + length, 2)
         shift = sc["end"] - old_end

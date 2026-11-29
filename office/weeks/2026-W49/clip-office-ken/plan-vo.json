@@ -1,7 +1,7 @@
 {
  "title": "บั๊กด่วน 16:55 วันศุกร์",
  "style": "iso",
- "duration": 42.12,
+ "duration": 44.47,
  "me": {
   "photo": "/home/user/marketing-dashboard/office/assets/me/smile.png",
   "faces": {
@@ -216,16 +216,22 @@
      "emo": "happy",
      "cps": 9.03
     }
+   ],
+   "fx": [
+    {
+     "type": "confetti",
+     "at": 4.5
+    }
    ]
   },
   {
    "start": 37.93,
-   "end": 42.12,
+   "end": 44.47,
    "bg": "desk",
    "time": "night",
    "monitor": "code",
    "flash": true,
-   "pose": "wave",
+   "pose": "cheer",
    "face": "laugh",
    "cards": [
     {
@@ -235,7 +241,8 @@
      "from": "หัวหน้าเคน",
      "text": "อืม ใช้ได้",
      "x": 820,
-     "y": 230
+     "y": 230,
+     "until": 3.94
     },
     {
      "type": "sticky",
@@ -243,7 +250,8 @@
      "text": "พิมพ์ \"บั๊ก\"\nรับคำสั่งในเมนต์",
      "tilt": -4,
      "x": 260,
-     "y": 250
+     "y": 250,
+     "until": 3.94
     }
    ],
    "dialog": [
@@ -256,6 +264,18 @@
      "say": "หกโมงสิบ ปิดคอม… ได้กลับบ้านแล้ว!",
      "emo": "happy",
      "cps": 9.85
+    }
+   ],
+   "fx": [
+    {
+     "type": "cheers",
+     "at": 3.94,
+     "x": 560,
+     "y": 470
+    },
+    {
+     "type": "confetti",
+     "at": 4.34
     }
    ]
   }
