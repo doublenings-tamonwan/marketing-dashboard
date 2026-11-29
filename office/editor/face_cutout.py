@@ -5,7 +5,7 @@
     # ทำหลายสีหน้าได้: me-smile.png, me-talk.png (อ้าปากพูด), me-wow.png (ตกใจ) ...
 
 รูปที่ดี: หน้าตรงหรือเอียงนิด ๆ เห็นผมทั้งหัว พื้นหลังเรียบ แสงสว่าง (ถ่ายครึ่งตัว/เซลฟีได้)
-ถ้าตัดหัวไม่พอดี: --head 1.5 (ยาวลงมามากขึ้น เห็นคอมากขึ้น) หรือ --head 1.15 (สั้นลง)
+ถ้าตัดหัวไม่พอดี: --head 1.2 (ยาวลงมามากขึ้น เห็นคอมากขึ้น) หรือ --head 0.9 (สั้นลง) ค่าเริ่มต้น 1.05
 หรือกำหนดกรอบเองเป็นสัดส่วนของรูป: --box 0.2,0.05,0.8,0.6  (ซ้าย,บน,ขวา,ล่าง)
 - ใช้ rembg (โมเดล u2net_human_seg ทำงานในเครื่อง ไม่ส่งรูปไปที่ไหน)
 - ห้ามใช้รูปคนอื่นโดยไม่ได้รับอนุญาต และห้ามสร้างภาพ AI ของบุคคลจริง (กติกาช่องข้อ 4)
@@ -13,7 +13,7 @@
 import argparse
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 
 def load(path):
@@ -23,7 +23,25 @@ def load(path):
     return ImageOps.exif_transpose(Image.open(path)).convert("RGB")
 
 
-def cutout(photo, head=1.32, box=None, model="u2net_human_seg"):
+def despill(im):
+    """ลบสีฉากหลังที่ติดขอบผม (เช่น ฉากชมพู/ม่วง) + ขอบให้คมขึ้น 1px"""
+    a = im.getchannel("A")
+    band = (np.array(a) > 0) & (np.array(a.filter(ImageFilter.MinFilter(13))) < 200)
+    px = np.array(im).astype(float)
+    r, g, b = px[..., 0], px[..., 1], px[..., 2]
+    m = np.clip(np.minimum(r, b) - g, 0, None)          # ชมพู/ม่วงเกิน
+    strong = m > 22                                        # ฉากชมพูที่โผล่ระหว่างช่องผม (ปากไม่โดน)
+    r2, b2 = r - m, b - m
+    b2 = np.minimum(b2, (r2 + g) / 2 + 6)                  # ฟ้า/ม่วงเกิน
+    use = band | strong
+    px[..., 0] = np.where(use, r2, r)
+    px[..., 2] = np.where(use, b2, b)
+    out = Image.fromarray(px.astype(np.uint8), "RGBA")
+    out.putalpha(a.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.6)))
+    return out
+
+
+def cutout(photo, head=1.05, box=None, model="u2net_human_seg"):
     from rembg import new_session, remove
     im = load(photo)
     if max(im.size) > 1600:
@@ -52,6 +70,13 @@ def cutout(photo, head=1.32, box=None, model="u2net_human_seg"):
     else:
         bb = out.getbbox()
         out = out.crop(bb)
+    out = despill(out)
+    # ตัดมุมล่าง (ไหล่/เสื้อ) ออกด้วยวงรีนุ่ม ๆ ให้เหลือทรงหัว + ผม
+    W_, H_ = out.size
+    ell = Image.new("L", (W_ * 2, H_ * 2), 0)
+    ImageDraw.Draw(ell).ellipse((W_ * 2 * 0.02, -H_ * 2 * 0.1, W_ * 2 * 0.98, H_ * 2 * 1.08), fill=255)
+    ell = ell.resize((W_, H_), Image.LANCZOS).filter(ImageFilter.GaussianBlur(max(1, W_ // 60)))
+    out.putalpha(Image.fromarray((np.array(out.getchannel("A")).astype(float) * np.array(ell) / 255).astype(np.uint8)))
     # ให้คอด้านล่างจางลงนิด ๆ (ซ้อนบนปกเสื้อการ์ตูนแล้วเนียน)
     alpha = np.array(out.getchannel("A")).astype(float)
     n = max(1, int(out.height * 0.06))
@@ -64,7 +89,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--photo", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--head", type=float, default=1.32, help="ความสูงที่ตัด เป็นกี่เท่าของความกว้างหัว")
+    ap.add_argument("--head", type=float, default=1.05, help="ความสูงที่ตัด เป็นกี่เท่าของความกว้างหัว")
     ap.add_argument("--box", help="กรอบเอง l,t,r,b เป็นสัดส่วน 0-1")
     ap.add_argument("--check", help="บันทึกภาพเช็ก (หัวบนพื้นชมพูอ่อน)")
     a = ap.parse_args()

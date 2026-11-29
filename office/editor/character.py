@@ -267,8 +267,9 @@ def draw_photo_me(head, pose="stand", height=820, sticker=True, outfit="casual",
     global SKIN
     old = SKIN
     if skin is None:
-        a = head.convert("RGBA").resize((40, 40))
-        px = [p[:3] for p in a.crop((12, 14, 28, 30)).getdata() if p[3] > 200]
+        a = head.convert("RGBA").resize((60, 60))
+        px = [p[:3] for p in a.crop((15, 15, 45, 45)).getdata()
+              if p[3] > 200 and p[0] > 150 and p[0] > p[1] > p[2] and p[0] - p[2] > 30]  # เฉพาะพิกเซลสีผิว
         skin = tuple(int(sum(c[i] for c in px) / max(1, len(px))) for i in range(3)) if px else old
         skin = tuple(min(255, int(v * 1.04 + 6)) for v in skin)  # สว่างขึ้นนิดให้เข้ากับการ์ตูน
     SKIN = skin
