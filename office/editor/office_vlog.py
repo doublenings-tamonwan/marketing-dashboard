@@ -24,7 +24,7 @@ plan.json:
 - pose: stand | wave | point | think | cheer · face: smile | surprised | wink | happy | think
   ปากขยับอัตโนมัติระหว่างกล่องข้อความที่ name = นางางิ กำลังพิมพ์ (หรือใส่ "speaker": "me")
 - meeting: "coworkers": [{"id": "boss", "preset": "boss"}, {"id": "may", "preset": "may"}, {"id": "beam", "preset": "beam"}] (สูงสุด 3)
-  ทีมประจำ (team.py): may = น้องเมย์ สาวแฟชั่น ~23 · beam = พี่บีม หนุ่มใจสาว ~28 เสื้อวงดำ · boss = หัวหน้าแอน ~40
+  ทีมประจำ (team.py): may = น้องเมย์ สาวแฟชั่น ~23 · beam = พี่บีม หนุ่มใจสาว ~28 เสื้อวงดำ · boss = หัวหน้าเคน ขาวตี๋ หน้าดุ
   หรือแบบง่าย {"hair": "short", "shirt": "#6C8EF5", "glasses": true}
   กล่องข้อความใส่ "speaker": "boss" → คนนั้นขยับปาก + เด้งเบา ๆ
 - cards[].type: chat (app, from, text) | doc (title, items[]) | counter (label, value, from) |
