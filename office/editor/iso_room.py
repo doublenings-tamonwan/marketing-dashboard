@@ -216,10 +216,11 @@ def wall_frame(d, x0, x1, z0, z1):
     d.ellipse((cx - 14, cy - 14, cx + 14, cy + 14), fill=PINK)
 
 
-def build_room(kind="desk", time="day", n_cows=3):
+def build_room(kind="desk", time="day", n_cows=3, split=False):
     """คืน (bg, fg, spots): bg/fg เป็น RGBA ขนาดจอ, spots = ตำแหน่งเท้า/หัวของตัวละคร"""
     time = time if time in SKY else "day"
-    bg = gradient_bg(time == "night")
+    grad = gradient_bg(time == "night")
+    bg = Image.new("RGBA", (W, H), (0, 0, 0, 0))  # ห้องอย่างเดียว (พื้นไล่สีแยกไว้ใน spots["grad"])
     fg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)) if time != "day" else None
     d, f = ImageDraw.Draw(bg), ImageDraw.Draw(fg)
@@ -233,7 +234,8 @@ def build_room(kind="desk", time="day", n_cows=3):
         d.rounded_rectangle((cx - 170, mon_y1 + 70, cx + 170, mon_y1 + 104), radius=17, fill=PINK, outline=LINE, width=OK)
         spots["screen"] = (mon_x0 + 26, mon_y0 + 26, mon_x1 - 26, mon_y1 - 26)
         d.ellipse((mon_x1 - 60, mon_y1 - 22, mon_x1 - 44, mon_y1 - 6), fill=PINK)
-        return bg, fg, spots
+        spots["grad"] = grad
+        return (bg if split else Image.alpha_composite(grad, bg)), fg, spots
 
     room_shell(d, time, window=(1.6, 4.8, 2.4, 4.9) if kind == "desk" else (5.6, 8.8, 2.4, 4.9))
     if kind == "desk":
@@ -290,15 +292,18 @@ def build_room(kind="desk", time="day", n_cows=3):
     tint = TINT[time]
     if tint:
         room = Image.alpha_composite(bg, fg)
-        mask = room.getchannel("A")
         ov = Image.new("RGBA", (W, H), tint)
-        bg = Image.alpha_composite(bg, Image.composite(ov, Image.new("RGBA", (W, H), (0, 0, 0, 0)), mask))
+        bg_t = Image.alpha_composite(bg, Image.composite(ov, Image.new("RGBA", (W, H), (0, 0, 0, 0)), bg.getchannel("A")))
+        bg_t.putalpha(bg.getchannel("A"))
+        bg = bg_t
+        del room
         fg_t = Image.alpha_composite(fg, Image.composite(ov, Image.new("RGBA", (W, H), (0, 0, 0, 0)), fg.getchannel("A")))
         fg_t.putalpha(fg.getchannel("A"))
         fg = fg_t
     if glow is not None:
         spots["glow"] = glow.filter(ImageFilter.GaussianBlur(28))
-    return bg, fg, spots
+    spots["grad"] = grad
+    return (bg if split else Image.alpha_composite(grad, bg)), fg, spots
 
 
 # ---------------------------------------------------------------- ฟองแชต + สติกเกอร์

@@ -7,7 +7,10 @@
 เสียง: ลูฟายเปียโน (office) + ติ๊กตอนพิมพ์ + แชต ping / notif chime / การ์ดอื่น pop / flash whoosh (การ์ดใส่ "sfx" เปลี่ยนเสียงได้)
 ตัวอย่าง plan: office/templates/office-vlog/plan-example.json  · คู่มือ: office/templates/office-vlog/README.md
 
-plan.json:
+แบบใหม่ (ค่าเริ่มต้นตั้งแต่ 2026-11-29): "style": "iso" ระดับบนสุด = ห้องไอโซเมตริก (iso_room.py) ห้องเด้งเข้าตอนเปลี่ยนฉาก
+  + ฟองแชตเหนือหัวคนพูด ("speaker": "me"|id เพื่อนร่วมงาน, ฟอง "•••" ก่อนข้อความ) + การ์ดสติกเกอร์ · time: day|evening|night
+  ตัวอย่าง: office/weeks/2026-W49/clip-office-ken/plan.json
+plan.json (แบบหน้าตรงเดิม):
 {
   "duration": 18.0,
   "scenes": [
@@ -631,6 +634,112 @@ class Cast:
         return self.cache[key]
 
 
+DOTS = 0.45  # เวลาที่ฟอง "•••" โผล่ก่อนข้อความ (แบบ iso)
+POS_ISO = {"tl": (280, 250), "tr": (800, 250), "tc": (540, 240), "ml": (280, 470), "mr": (800, 470),
+           "bl": (280, 1600), "br": (800, 1600)}
+
+
+def iso_frame(sc, si, t, tl, cast, built, cache, cps):
+    """เฟรมแบบห้องไอโซเมตริก: ห้องเด้งเข้า + ตัวละคร + การ์ดสติกเกอร์ + ฟองแชต"""
+    import iso_room as ir
+    kind = sc.get("bg", "desk")
+    cows = sc.get("coworkers", [])[:3]
+    if si not in built:
+        bg, fg, sp = ir.build_room(kind, sc.get("time", "day"), n_cows=len(cows), split=True)
+        if kind == "screen":
+            x0, y0, x1, y1 = sp["screen"]
+            bg = bg.copy()
+            bg.alpha_composite(monitor_screen(sc.get("monitor", "ai"), x1 - x0, y1 - y0), (x0, y0))
+        built[si] = (bg, fg, sp)
+    bg, fg, sp = built[si]
+    # ใครพูดอยู่
+    active, speaker, typing = None, None, False
+    for di, dg in enumerate(sc.get("dialog", [])):
+        if dg["at"] <= tl < dg.get("until", sc["end"] - sc["start"]):
+            active = (di, dg)
+    if active:
+        di, dg = active
+        n_units = len(parse_dialog(dg["text"]))
+        n = n_units if dg.get("type") is False else int((tl - dg["at"] - DOTS) * cps)
+        speaker = dg.get("speaker", "me")
+        typing = 0 <= n < n_units
+    mouth_open = typing and int(t / 0.12) % 2 == 0
+
+    layer = bg.copy()
+    heads = {}
+
+    def put(img, foot, key, hop=0.0):
+        x, y = foot
+        layer.alpha_composite(img, (int(x - img.width / 2), int(y - img.height + 18 + hop)))
+        heads[key] = (x, y - img.height + 40 + hop)
+
+    bob = math.sin(t * 2.4) * 5
+    me_talk = typing and speaker == "me"
+    if kind == "desk":
+        face = "talk" if (mouth_open and me_talk) else sc.get("face", "smile")
+        img = cast.nagaji(sc.get("pose", "stand"), face, 550, "office")
+        img, dy = talk_wiggle(img, t, me_talk and cast.me and not cast.has_face("talk"))
+        put(img, sp["me"], "me", bob + dy)
+    elif kind == "meeting":
+        row = sp["row"]
+        me_slot = 1 if cows else 0
+        others = [p for i, p in enumerate(row) if i != me_slot]
+        for i, spec in enumerate(cows):
+            sid = spec.get("id")
+            on = typing and speaker == sid
+            img = cast.cow(spec, mouth_open and on, 330)
+            put(img, others[i], sid, (-abs(math.sin(t * 9)) * 12 if on else 0) + math.sin(t * 2 + i) * 3)
+        face = "talk" if (mouth_open and me_talk) else sc.get("face", "smile")
+        img = cast.nagaji(sc.get("pose", "stand"), face, 400, "office")
+        img, dy = talk_wiggle(img, t, me_talk and cast.me and not cast.has_face("talk"))
+        put(img, row[me_slot], "me", bob + dy)
+    layer.alpha_composite(fg)
+    if "glow" in sp:
+        layer.alpha_composite(sp["glow"])
+    frame = sp["grad"].copy()
+    k = min(1.0, tl / 0.4)
+    if k < 1:  # ห้องเด้งเข้ามา
+        sc_k = 0.55 + 0.45 * ease_back(k)
+        paste_center(frame, layer, W / 2, H / 2 + 60 * (1 - sc_k), sc_k, min(1, tl / 0.12))
+    else:
+        frame.alpha_composite(layer)
+    # การ์ดสติกเกอร์
+    for ci, c in enumerate(sc.get("cards", [])):
+        at = c.get("at", 0)
+        until = c.get("until", sc["end"] - sc["start"])
+        if not (at <= tl < until):
+            continue
+        kk = (tl - at) / 0.32
+        out_k = 1 - ease((tl - (until - 0.2)) / 0.2) if tl > until - 0.2 else 1
+        cx, cy = (c["x"], c["y"]) if "x" in c else POS_ISO[c.get("pos", "tc")]
+        tilt = c.get("tilt", -4 if ci % 2 == 0 else 4)
+        if c.get("type") == "counter":
+            img = ir.sticker(render_card(c, tl - at), tilt)
+        else:
+            img = cache.setdefault(("isocard", si, ci), ir.sticker(render_card(dict(c, tilt=0), 0), tilt))
+        paste_center(frame, img, cx, cy + math.sin(t * 2 + ci) * 5, (0.4 + 0.6 * ease_back(kk)) * out_k,
+                     min(1, kk * 2) * out_k)
+    # ฟองแชต
+    if active:
+        di, dg = active
+        mine = speaker == "me"
+        el = tl - dg["at"]
+        if el < DOTS and dg.get("type") is not False:
+            img = ir.bubble("", mine=mine, typing_dots=(t * 1.6) % 1)
+        else:
+            key = ("bub", si, di, min(n, n_units))
+            if key not in cache:
+                cache[key] = ir.bubble(dg["text"], mine=mine, n_show=max(0, min(n, n_units)))
+            img = cache[key]
+        pop = 0.6 + 0.4 * ease_back(min(1, el / 0.2))
+        if speaker in heads:
+            hx, hy = heads[speaker]
+            ir.place_bubble(frame, img, hx, max(hy, 330 + img.height), mine=mine, scale=pop)
+        else:  # ไม่มีตัวละครในฉาก (จอคอม) → ฟองด้านล่างไม่มีหาง
+            ir.place_bubble(frame, img, W / 2, 1440, mine=mine, scale=pop, tail=False)
+    return frame
+
+
 def talk_wiggle(img, t, on):
     """หน้าจริงขยับปากไม่ได้ → ตอนพูดให้ตัวโยกซ้ายขวา + เด้งเบา ๆ แทน"""
     if not on:
@@ -659,7 +768,11 @@ def main():
     built = {}
     cues = []  # เสียงประกอบ (name, เวลา)
     card_sfx = {"chat": "ping", "notif": "chime", "doc": "pop", "sticky": "pop", "counter": "pop"}
-    for sc in scenes:
+    iso = plan.get("style") == "iso"
+    dots = DOTS if iso else 0.0
+    for si_, sc in enumerate(scenes):
+        if iso and si_ > 0:
+            cues.append(("pop", sc["start"] + 0.02))
         if sc.get("flash"):
             cues.append(("whoosh", max(0, sc["start"] - 0.2)))
         for c in sc.get("cards", []):
@@ -673,7 +786,7 @@ def main():
             end = sc["start"] + dg.get("until", sc["end"] - sc["start"])
             units = [u for u, _ in parse_dialog(dg["text"])]
             for i, u in enumerate(units):
-                tt = sc["start"] + dg["at"] + i / a.cps
+                tt = sc["start"] + dg["at"] + dots + i / a.cps
                 if i % 2 == 0 and u not in (" ", "\n") and tt < end:  # ติ๊กทุก 2 ตัว ไม่ถี่เกิน
                     cues.append(("type", tt))
 
@@ -688,6 +801,9 @@ def main():
         si = max([i for i, s in enumerate(scenes) if t >= s["start"]] or [0])
         sc = scenes[si]
         tl = t - sc["start"]
+        if iso:
+            ff.stdin.write(iso_frame(sc, si, t, tl, cast, built, dlg_cache, a.cps).convert("RGB").tobytes())
+            continue
         if si not in built:
             built[si] = build_bg(sc)
         bg, fg = built[si]
