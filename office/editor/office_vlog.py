@@ -529,7 +529,7 @@ class Cast:
         if key not in self.cache:
             if self.me:
                 head = self.heads.get(face, self.heads["default"])
-                self.cache[key] = draw_photo_me(head, pose=pose, height=height, outfit=outfit,
+                self.cache[key] = draw_photo_me(head, pose=pose, height=height, outfit=self.me.get("outfit", "office"),
                                                 head_w=self.me.get("head_w", 400))
             else:
                 self.cache[key] = draw_nagaji(pose=pose, face=face, height=height, outfit=outfit)

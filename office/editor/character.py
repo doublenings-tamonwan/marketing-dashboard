@@ -132,6 +132,58 @@ def _casual_body(d):
         d.ellipse(((x - 3) * S, (y - 3) * S, (x + 3) * S, (y + 3) * S), fill=(255, 214, 110))
 
 
+CARDI = (34, 33, 40)
+CARDI_HI = (66, 64, 76)
+PANTS_BLK = (28, 28, 34)
+
+
+def _office_body(d):
+    """ชุดทำงาน: คาร์ดิแกนดำกระดุมหน้า + เสื้อกล้ามขาวลายร่อง + เข็มขัดดำหัวเงิน + กางเกงดำขาบาน + รองเท้าดำ"""
+    # กางเกงขาบาน
+    _blob(d, [(226, 598), (374, 598), (402, 712), (306, 712), (300, 650), (294, 712), (198, 712)], PANTS_BLK, it=1)
+    d.line((300 * S, 640 * S, 300 * S, 706 * S), fill=(60, 58, 68), width=3 * S)
+    _ell(d, (204, 700, 292, 726), (40, 38, 44))
+    _ell(d, (308, 700, 396, 726), (40, 38, 44))
+    # เสื้อกล้ามขาว (ลายร่อง)
+    _blob(d, [(236, 455), (364, 455), (380, 604), (220, 604)], (250, 250, 252), it=2)
+    for x in range(272, 332, 9):
+        d.line((x * S, 470 * S, x * S, 598 * S), fill=(226, 226, 234), width=2 * S)
+    # คาร์ดิแกน: 2 ฝั่ง เปิดตรงกลางเห็นเสื้อกล้าม
+    _blob(d, [(232, 452), (298, 452), (298, 478), (268, 606), (210, 606)], CARDI, it=1)
+    _blob(d, [(302, 452), (368, 452), (390, 606), (332, 606), (302, 478)], CARDI, it=1)
+    _ell(d, (182, 452, 262, 532), CARDI)
+    _ell(d, (338, 452, 418, 532), CARDI)
+    # คอกลมขอบยาง + กระดุมมุก
+    d.arc((246 * S, 428 * S, 354 * S, 484 * S), 20, 160, fill=CARDI_HI, width=5 * S)
+    for x, y in ((300, 466), (296, 486), (286, 524), (277, 562)):
+        d.ellipse(((x - 5) * S, (y - 5) * S, (x + 5) * S, (y + 5) * S), fill=(214, 214, 222), outline=OUT, width=2 * S)
+    # รอยพับเบา ๆ + ขอบล่างแบบยาง
+    d.line((226 * S, 520 * S, 238 * S, 590 * S), fill=CARDI_HI, width=3 * S)
+    d.line((374 * S, 520 * S, 362 * S, 590 * S), fill=CARDI_HI, width=3 * S)
+    d.line((214 * S, 594 * S, 266 * S, 594 * S), fill=CARDI_HI, width=3 * S)
+    d.line((334 * S, 594 * S, 386 * S, 594 * S), fill=CARDI_HI, width=3 * S)
+    # เข็มขัดดำ หัวเงิน (เห็นช่วงที่เสื้อเปิด)
+    d.rectangle((262 * S, 598 * S, 338 * S, 614 * S), fill=(22, 22, 26), outline=OUT, width=2 * S)
+    d.rounded_rectangle((276 * S, 595 * S, 298 * S, 617 * S), radius=5 * S, outline=(196, 198, 208), width=4 * S)
+
+
+def _sleeve_arm(d, a, b, w=34):
+    """แขนเสื้อยาวสีดำทั้งแขน + ปลายแขนยาง + มือ"""
+    for col, ww in ((OUT, w + 2 * LW), (CARDI, w)):
+        d.line([a[0] * S, a[1] * S, b[0] * S, b[1] * S], fill=col, width=ww * S)
+        for x, y in (a, b):
+            r = ww * S / 2
+            d.ellipse((x * S - r, y * S - r, x * S + r, y * S + r), fill=col)
+    vx, vy = b[0] - a[0], b[1] - a[1]
+    ln = math.hypot(vx, vy) or 1
+    c = (b[0] - vx / ln * 14, b[1] - vy / ln * 14)
+    px, py = -vy / ln * w / 2, vx / ln * w / 2
+    d.line(((c[0] - px) * S, (c[1] - py) * S, (c[0] + px) * S, (c[1] + py) * S), fill=CARDI_HI, width=3 * S)
+    r = 22
+    hx, hy = b[0] + vx / ln * 10, b[1] + vy / ln * 10
+    _ell(d, (hx - r, hy - r, hx + r, hy + r), SKIN)
+
+
 def _school_body(d):
     """ชุดนักเรียนเกาหลี: เบลเซอร์กรมท่า เชิ้ตขาว โบว์แดง กระโปรงจีบลายสก็อต ถุงเท้ายาว รองเท้าโลฟเฟอร์"""
     # ขา + ถุงเท้าขาวยาว + รองเท้า
@@ -261,7 +313,7 @@ def _face_and_hair(im, d, face):
 
 
 
-def draw_photo_me(head, pose="stand", height=820, sticker=True, outfit="casual", skin=None, head_w=400, tilt=0):
+def draw_photo_me(head, pose="stand", height=820, sticker=True, outfit="casual", skin=None, head_w=400, tilt=0, neck_y=476):
     """ตัวการ์ตูน (ตัวเดียวกับน้องนางางิ) + หัวเป็นรูปหน้าจริงที่ไดคัทแล้ว (สไตล์หัวโตแบบชิบิ)
     head: PIL RGBA จาก face_cutout.py · skin: สีผิวของมือ (ไม่ใส่ = ดึงจากรูปหน้า) · tilt: เอียงหัว (องศา)"""
     global SKIN
@@ -275,30 +327,34 @@ def draw_photo_me(head, pose="stand", height=820, sticker=True, outfit="casual",
     SKIN = skin
     try:
         im = Image.new("RGBA", (BW * S, BH * S), (0, 0, 0, 0))
+        # 1) หัวรูปจริงวางก่อน แล้วให้ตัว/ปกเสื้อทับรอยตัดที่คอ → ต่อกันเนียน ไม่มีเส้นจาง
+        hw = head_w * S
+        hh = int(head.height * hw / head.width)
+        h = head.resize((hw, hh), Image.LANCZOS)
+        if tilt:
+            h = h.rotate(tilt, resample=Image.BICUBIC, expand=True)
+        cy_bottom = int(neck_y * S)  # ขอบล่างรูป (คอ) จมลงใต้ปกเสื้อ
+        im.alpha_composite(h, (int(300 * S - h.width / 2), max(0, cy_bottom - h.height)))
         d = ImageDraw.Draw(im)
-        _school_body(d) if outfit == "school" else _casual_body(d)
+        # 2) ตัว
+        {"school": _school_body, "office": _office_body}.get(outfit, _casual_body)(d)
+        if outfit == "office":  # คอกลมคาร์ดิแกน + เสื้อกล้ามขาวโผล่นิด ๆ ปิดรอยตัด
+            _blob(d, [(236, 452), (262, 440), (300, 452), (338, 440), (364, 452), (334, 482), (266, 482)], CARDI, it=2)
+            _blob(d, [(276, 446), (300, 456), (324, 446), (316, 470), (284, 470)], (250, 250, 252), it=2)
+            d.arc((258 * S, 424 * S, 342 * S, 478 * S), 25, 155, fill=CARDI_HI, width=4 * S)
+            d.ellipse((295 * S, 470 * S, 305 * S, 480 * S), fill=(214, 214, 222), outline=OUT, width=2 * S)
         L, R = (198, 505), (402, 505)
         arms = {"stand": [(L, (186, 600)), (R, (414, 600))],
                 "wave": [(L, (186, 600)), (R, (478, 372))],
                 "point": [(L, (186, 600)), (R, (520, 470))],
                 "think": [(L, (186, 600)), (R, (338, 448))],
                 "cheer": [(L, (116, 360)), (R, (484, 360))]}[pose]
-        under = [ab for ab in arms if ab[1][1] >= 470]   # แขนที่อยู่ต่ำ วาดก่อนหัว
-        over = [ab for ab in arms if ab[1][1] < 470]     # แขนที่ยกขึ้น วาดทับหัว
-        for a_, b_ in under:
-            _arm(d, a_, b_, sleeve=BLAZER if outfit == "school" else None)
+        arm = (lambda a_, b_: _sleeve_arm(d, a_, b_)) if outfit == "office" else \
+            (lambda a_, b_: _arm(d, a_, b_, sleeve=BLAZER if outfit == "school" else None))
+        for a_, b_ in arms:
+            arm(a_, b_)
         if pose == "point":
-            _arm(d, (530, 462), (562, 446), w=11)
-        hw = head_w * S
-        hh = int(head.height * hw / head.width)
-        h = head.resize((hw, hh), Image.LANCZOS)
-        if tilt:
-            h = h.rotate(tilt, resample=Image.BICUBIC, expand=True)
-        cy_bottom = 492 * S  # คอวางบนปกเสื้อ
-        im.alpha_composite(h, (int(300 * S - h.width / 2), max(0, int(cy_bottom - h.height))))
-        d = ImageDraw.Draw(im)
-        for a_, b_ in over:
-            _arm(d, a_, b_, sleeve=BLAZER if outfit == "school" else None)
+            _arm(d, (536, 466), (566, 448), w=11)
         return _finish(im, height, sticker)
     finally:
         SKIN = old
@@ -321,6 +377,21 @@ def _finish(im, height, sticker):
     if height != BH:
         out = out.resize((int(BW * height / BH), height), Image.LANCZOS)
     return out
+
+
+def photo_sheet(head_paths, path, outfit="office"):
+    """แผ่นตัวละครหน้าจริง: ท่าทั้งหมด (หัวแรก) + สีหน้าทั้งหมด (ท่ายืน)"""
+    heads = [Image.open(p).convert("RGBA") for p in head_paths]
+    poses = ["stand", "wave", "point", "think", "cheer"]
+    cells = [draw_photo_me(heads[0], pose=p, height=520, outfit=outfit) for p in poses]
+    cells += [draw_photo_me(h, pose="stand", height=520, outfit=outfit) for h in heads[1:]]
+    cw = max(c.width for c in cells)
+    cols = 5
+    rows = (len(cells) + cols - 1) // cols
+    out = Image.new("RGBA", (cw * cols + 40, 540 * rows + 40), (250, 238, 220, 255))
+    for i, c in enumerate(cells):
+        out.alpha_composite(c, (20 + (i % cols) * cw + (cw - c.width) // 2, 20 + (i // cols) * 540))
+    out.convert("RGB").save(path)
 
 
 def sheet(path):

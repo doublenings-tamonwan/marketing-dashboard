@@ -71,6 +71,14 @@ def cutout(photo, head=1.05, box=None, model="u2net_human_seg"):
         bb = out.getbbox()
         out = out.crop(bb)
     out = despill(out)
+    # ลบเสื้อสีขาว/สายคล้องที่ติดมาช่วงล่าง (ไหล่) — ผมและผิวไม่ถูกลบ
+    px = np.array(out).astype(int)
+    hgt = px.shape[0]
+    mx, mn = px[..., :3].max(2), px[..., :3].min(2)
+    shirt = (mn > 185) & (mx - mn < 28)
+    shirt[: int(hgt * 0.62)] = False
+    px[..., 3][shirt] = 0
+    out = Image.fromarray(px.astype(np.uint8), "RGBA")
     # ตัดมุมล่าง (ไหล่/เสื้อ) ออกด้วยวงรีนุ่ม ๆ ให้เหลือทรงหัว + ผม
     W_, H_ = out.size
     ell = Image.new("L", (W_ * 2, H_ * 2), 0)
@@ -79,7 +87,7 @@ def cutout(photo, head=1.05, box=None, model="u2net_human_seg"):
     out.putalpha(Image.fromarray((np.array(out.getchannel("A")).astype(float) * np.array(ell) / 255).astype(np.uint8)))
     # ให้คอด้านล่างจางลงนิด ๆ (ซ้อนบนปกเสื้อการ์ตูนแล้วเนียน)
     alpha = np.array(out.getchannel("A")).astype(float)
-    n = max(1, int(out.height * 0.06))
+    n = max(1, int(out.height * 0.03))
     alpha[-n:] *= np.linspace(1, 0.0, n)[:, None]
     out.putalpha(Image.fromarray(alpha.astype(np.uint8)))
     return out.crop(out.getbbox())
