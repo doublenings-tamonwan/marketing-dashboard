@@ -72,6 +72,14 @@ def edge_line(text, voice, rate, pitch, path):
 
 class Clone:
     def __init__(self, ref, ref_text):
+        import soundfile as sf
+        import torch
+        import torchaudio
+
+        def _load(path, *a, **k):  # torchaudio รุ่นใหม่ต้องใช้ torchcodec — อ่านด้วย soundfile แทน
+            x, sr = sf.read(path, dtype="float32", always_2d=True)
+            return torch.from_numpy(x.T.copy()), sr
+        torchaudio.load = _load
         from f5_tts_th.tts import TTS
         self.tts = TTS(model="v1")
         self.ref, self.ref_text = ref, ref_text
