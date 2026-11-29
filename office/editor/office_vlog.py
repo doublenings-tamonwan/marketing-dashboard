@@ -23,7 +23,9 @@ plan.json:
 - monitor (desk/screen): sheet | code | chart | mail | error | ai   · time: day | night (หน้าต่าง)
 - pose: stand | wave | point | think | cheer · face: smile | surprised | wink | happy | think
   ปากขยับอัตโนมัติระหว่างกล่องข้อความที่ name = นางางิ กำลังพิมพ์ (หรือใส่ "speaker": "me")
-- meeting: "coworkers": [{"id": "boss", "hair": "short", "shirt": "#6C8EF5", "glasses": true}, ...] (สูงสุด 3)
+- meeting: "coworkers": [{"id": "boss", "preset": "boss"}, {"id": "may", "preset": "may"}, {"id": "beam", "preset": "beam"}] (สูงสุด 3)
+  ทีมประจำ (team.py): may = น้องเมย์ สาวแฟชั่น ~23 · beam = พี่บีม หนุ่มใจสาว ~28 เสื้อวงดำ · boss = หัวหน้าแอน ~40
+  หรือแบบง่าย {"hair": "short", "shirt": "#6C8EF5", "glasses": true}
   กล่องข้อความใส่ "speaker": "boss" → คนนั้นขยับปาก + เด้งเบา ๆ
 - cards[].type: chat (app, from, text) | doc (title, items[]) | counter (label, value, from) |
                 sticky (text) | notif (text) · pos: tl tr tc ml mr bl br หรือ "x","y" (กึ่งกลางการ์ด)
@@ -616,6 +618,10 @@ class Cast:
 
     def cow(self, spec, talk, height):
         key = ("c", json.dumps(spec, sort_keys=True), talk, height)
+        if key not in self.cache and spec.get("preset"):  # ทีมประจำ: may / beam / boss (team.py)
+            from team import draw_teammate
+            extra = {"shirt": spec["shirt"]} if spec.get("preset") == "beam" and spec.get("shirt") else {}
+            self.cache[key] = draw_teammate(spec["preset"], talk=talk, height=height, **extra)
         if key not in self.cache:
             kw = dict(hair=spec.get("hair", "short"), glasses=spec.get("glasses", False), talk=talk, height=height)
             for k in ("shirt", "skin", "hair_col"):
