@@ -288,7 +288,8 @@ def build_room(kind="desk", time="day", n_cows=3, split=False):
             px, py = P(6.4 + 2.0 * math.cos(math.radians(200 + i * 18)), 6.4 + 2.0 * math.sin(math.radians(250 - i * 18)), 1.95)
             f.polygon([(px - 28, py), (px, py - 15), (px + 28, py), (px, py + 15)], fill=(255, 255, 255), outline=LINE)
         floor_plant(f, 0.9, 9.2, 0.8)
-        lamp(f, glow, 5.0, 5.0, 6.6, time != "day")
+        if glow is not None:  # ห้องประชุมไม่มีโคมห้อย (บังหน้าคน) — ตอนเย็น/ค่ำใช้แสงอุ่นจากเพดานแทน
+            ImageDraw.Draw(glow).ellipse((CX - 300, OY - 40, CX + 300, OY + 420), fill=(255, 220, 150, 70))
     tint = TINT[time]
     if tint:
         room = Image.alpha_composite(bg, fg)

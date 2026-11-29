@@ -457,7 +457,7 @@ def render_card(c, t_local):
         v0, v1 = float(c.get("from", c.get("value", 0))), float(c.get("value", 0))
         k = ease(t_local / max(0.01, c.get("count", 1.2)))
         val = str(int(round(v0 + (v1 - v0) * k)))
-        w = max(420, int(ft.getlength(c.get("label", ""))) + 200)
+        w = max(420, int(ft.getlength(c.get("label", ""))) + 230)
         im = Image.new("RGBA", (w + 20, 170), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         box(d, (0, 0, w, 150), (255, 255, 255), r=18)
