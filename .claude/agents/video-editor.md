@@ -54,6 +54,10 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 - ไม่ต้องใส่ซับตอนเฉลย (การ์ดโชว์ชื่อเรื่องอยู่แล้ว) — ซับเฉพาะประโยคพูดอื่น
 - มีเสียงพากย์: ปรับเวลา start/countdown/reveal ใน plan ให้ตรงท่อนพูด (หาท่อนจากความดังเหมือนคลิปพากย์)
 
+## ⭐ ซีรีส์ "ออฟฟิศนี้มีบั๊ก" (ห้องไอโซเมตริก + เสียงพากย์) — แบบหลักของคลิปออฟฟิศ
+ทำตาม "สูตรทำคลิป ออฟฟิศนี้มีบั๊ก" ใน `office/templates/office-vlog/README.md` ทุกขั้น
+(make_vo.py → office_vlog.py --audio → make_iso_cover.py) · ตัวอย่างอนุมัติ: `office/weeks/2026-W49/clip-office-ken/`
+
 ## คลิปออฟฟิศการ์ตูน (animated office vlog — ไม่ต้องมีฟุตเทจ)
 `python3 office/editor/office_vlog.py --plan plan.json --out preview.mp4 [--music office|cute|chill|none] [--audio vo.wav]`
 - เสียงค่าเริ่มต้น (เจ้าของช่องเลือก 2026-11-29): เพลงลูฟายเปียโนน่ารัก (`office`) + ติ๊กตอนพิมพ์ + เสียงแชต/แจ้งเตือน/วู้บเปลี่ยนฉาก
