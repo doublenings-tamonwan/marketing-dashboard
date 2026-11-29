@@ -56,6 +56,63 @@ WALL2 = (244, 226, 204)
 FLOOR = (222, 196, 166)
 DESK = (214, 170, 124)
 DESK_D = (186, 140, 98)
+MON = (70, 74, 92)
+SCREEN_BG = (236, 230, 246)
+THEMES = {  # "theme" ใน plan (ระดับบนสุดหรือรายฉาก)
+    "warm": {},  # ครีมอบอุ่น (แบบเดิม)
+    "colorful": {  # สดใสหลายสี (เพิ่ม 2026-11-29)
+        "WALL": (222, 210, 255), "WALL2": (255, 255, 255), "FLOOR": (255, 200, 150),
+        "DESK": (255, 172, 128), "DESK_D": (246, 128, 120), "MON": (120, 96, 214), "SCREEN_BG": (255, 236, 176),
+    },
+}
+_BASE = dict(WALL=WALL, WALL2=WALL2, FLOOR=FLOOR, DESK=DESK, DESK_D=DESK_D, MON=MON, SCREEN_BG=SCREEN_BG)
+RAINBOW = [(255, 107, 129), (255, 166, 77), (255, 214, 79), (110, 210, 130), (90, 176, 255), (170, 120, 255)]
+
+
+def set_theme(name):
+    g = globals()
+    g.update(_BASE)
+    g.update(THEMES.get(name or "warm", {}))
+    return name == "colorful"
+
+
+def bunting(d, y=150):
+    """ธงราวสีรุ้งพาดบนผนัง"""
+    d.line((-10, y, W + 10, y + 30), fill=LINE, width=4)
+    for i, x in enumerate(range(10, W, 76)):
+        yy = y + 30 * x / W
+        d.polygon([(x, yy), (x + 62, yy + 2), (x + 31, yy + 70)], fill=RAINBOW[i % 6], outline=LINE)
+
+
+def wall_dots(d, y0, y1):
+    for r_, y in enumerate(range(y0, y1, 70)):
+        for x in range(35 + (r_ % 2) * 35, W, 70):
+            d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=WALL2)
+
+
+def wainscot(d, y0, y1):
+    """ผนังช่วงล่างสีมิ้นต์ + ขอบเหลือง"""
+    d.rectangle((0, y0, W, y1), fill=(186, 236, 212))
+    for x in range(0, W, 60):
+        d.line((x, y0, x, y1), fill=(160, 220, 194), width=6)
+    d.rectangle((0, y0 - 14, W, y0 + 6), fill=(255, 214, 79), outline=LINE, width=4)
+
+
+def rainbow_sticker(d, cx, cy, r=70):
+    for i, col in enumerate(RAINBOW[:5]):
+        rr = r - i * 12
+        d.pieslice((cx - rr, cy - rr, cx + rr, cy + rr), 180, 360, fill=col)
+    d.pieslice((cx - r + 60, cy - r + 60, cx + r - 60, cy + r - 60), 180, 360, fill=WALL)
+    for dx in (-r + 6, r - 6):
+        d.ellipse((cx + dx - 26, cy - 14, cx + dx + 26, cy + 18), fill=(255, 255, 255), outline=LINE, width=3)
+
+
+def wall_clock(d, cx, cy, r=56):
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255), outline=(255, 107, 129), width=12)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=LINE, width=4)
+    d.line((cx, cy, cx, cy - r * 0.6), fill=LINE, width=6)
+    d.line((cx, cy, cx + r * 0.45, cy + 6), fill=LINE, width=6)
+    d.ellipse((cx - 6, cy - 6, cx + 6, cy + 6), fill=(255, 107, 129))
 SKY_DAY = ((166, 214, 246), (214, 236, 252))
 SKY_NIGHT = ((44, 52, 98), (88, 82, 140))
 PINK_BG = (255, 214, 231)
@@ -254,7 +311,7 @@ def draw_plant(d, cx, base, s=1.0):
 
 
 def draw_monitor(im, d, x0, y0, x1, y1, kind):
-    box(d, (x0, y0, x1, y1), (70, 74, 92), r=16)
+    box(d, (x0, y0, x1, y1), MON, r=16)
     pad = 16
     scr = monitor_screen(kind, x1 - x0 - 2 * pad, y1 - y0 - 2 * pad)
     im.alpha_composite(scr, (x0 + pad, y0 + pad))
@@ -267,15 +324,25 @@ def build_bg(sc):
     """ฉากพื้นหลัง (ทุกอย่างที่อยู่หลังตัวละคร) + ชั้นหน้า (โต๊ะที่บังตัวละคร)"""
     kind = sc.get("bg", "desk")
     night = sc.get("time") == "night"
+    colorful = set_theme(sc.get("theme"))
     bg = Image.new("RGBA", (W, H), WALL + (255,))
     fg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d, f = ImageDraw.Draw(bg), ImageDraw.Draw(fg)
-    # ลายผนังเส้นตั้งบาง ๆ
-    for x in range(0, W, 90):
-        d.rectangle((x, 0, x + 44, H), fill=WALL2)
+    if colorful:  # ผนังม่วงพาสเทลลายจุด + ผนังล่างมิ้นต์ + ธงราวสีรุ้ง
+        wall_dots(d, 40, 900)
+        wainscot(d, 900, 1180)
+        if kind != "screen":
+            bunting(d, 180)
+    else:  # ลายผนังเส้นตั้งบาง ๆ
+        for x in range(0, W, 90):
+            d.rectangle((x, 0, x + 44, H), fill=WALL2)
     d.rectangle((0, 1180, W, H), fill=FLOOR)
     if kind == "screen":
-        d.rectangle((0, 0, W, H), fill=(236, 230, 246))
+        d.rectangle((0, 0, W, H), fill=SCREEN_BG)
+        if colorful:
+            for r_, y in enumerate(range(40, 1200, 80)):
+                for x in range(40 + (r_ % 2) * 40, W, 80):
+                    d.ellipse((x - 10, y - 10, x + 10, y + 10), fill=RAINBOW[(r_ + x // 80) % 6] + (255,))
         draw_monitor(bg, d, 70, 330, W - 70, 1060, sc.get("monitor", "sheet"))
         f.rectangle((0, 1150, W, H), fill=DESK, outline=LINE, width=OK)
         f.rectangle((0, 1150, W, 1185), fill=DESK_D)
@@ -288,6 +355,13 @@ def build_bg(sc):
             d.rounded_rectangle((230, 320 + i * 70, 230 + ln, 344 + i * 70), radius=10, fill=col)
         d.ellipse((720, 330, 840, 450), outline=(240, 160, 60), width=10)
         d.line((700, 520, 860, 470), fill=(240, 160, 60), width=10)
+        if colorful:
+            box(d, (170, 260, 910, 640), (255, 255, 255), r=14, outline=(120, 96, 214), w=10)
+            for i, (ln, col) in enumerate(((420, RAINBOW[4]), (300, RAINBOW[0]), (360, RAINBOW[3]))):
+                d.rounded_rectangle((230, 320 + i * 70, 230 + ln, 344 + i * 70), radius=10, fill=col)
+            d.ellipse((720, 330, 840, 450), outline=RAINBOW[1], width=10)
+            d.line((700, 520, 860, 470), fill=RAINBOW[5], width=10)
+            wall_clock(d, 990, 330, 50)
         draw_plant(d, 80, 1180, 1.1)
         draw_plant(d, W - 80, 1180, 1.1)
         # โต๊ะประชุม (ชั้นหน้า)
@@ -300,10 +374,15 @@ def build_bg(sc):
     draw_window(d, 600, 250, 1000, 640, night)
     # ชั้นวาง + ของ
     d.rectangle((70, 470, 470, 495), fill=DESK_D, outline=LINE, width=OK)
-    for i, (x, hh, col) in enumerate(((100, 110, (255, 160, 170)), (140, 130, (130, 180, 250)),
-                                      (182, 100, (255, 210, 110)), (220, 120, (160, 210, 160)))):
-        d.rectangle((x, 470 - hh, x + 36, 470), fill=col, outline=LINE, width=4)
-    draw_plant(d, 380, 470, 0.8)
+    books = ((100, 110, (255, 160, 170)), (140, 130, (130, 180, 250)), (182, 100, (255, 210, 110)), (220, 120, (160, 210, 160)))
+    if colorful:
+        books = tuple((100 + i * 34, (110, 130, 100, 120, 95, 125)[i], RAINBOW[i]) for i in range(6))
+    for i, (x, hh, col) in enumerate(books):
+        d.rectangle((x, 470 - hh, x + (30 if colorful else 36), 470), fill=col, outline=LINE, width=4)
+    if colorful:
+        rainbow_sticker(d, 520, 690, 64)
+        wall_clock(d, 520, 330, 52)
+    draw_plant(d, 400, 470, 0.8)
     # โพสต์อิทบนผนัง
     for i, (x, y, col) in enumerate(((90, 560, (255, 236, 130)), (200, 590, (255, 190, 210)), (310, 555, (180, 225, 255)))):
         d.rectangle((x, y, x + 90, y + 90), fill=col, outline=LINE, width=4)
@@ -567,6 +646,8 @@ def main():
     a = ap.parse_args()
     plan = json.load(open(a.plan, encoding="utf-8"))
     scenes = plan["scenes"]
+    for sc in scenes:
+        sc.setdefault("theme", plan.get("theme", "warm"))
     total = float(plan.get("duration", scenes[-1]["end"]))
     cast = Cast(plan.get("me"), os.path.dirname(os.path.abspath(a.plan)))
     built = {}
