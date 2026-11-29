@@ -269,7 +269,7 @@ def build_room(kind="desk", time="day", n_cows=3):
         for i in range(n):  # กระดาษ/แก้วบนโต๊ะ
             px, py = P(6.4 + 2.0 * math.cos(math.radians(200 + i * 18)), 6.4 + 2.0 * math.sin(math.radians(250 - i * 18)), 1.95)
             f.polygon([(px - 28, py), (px, py - 15), (px + 28, py), (px, py + 15)], fill=(255, 255, 255), outline=LINE)
-        floor_plant(f, 2.6, 9.0, 0.85)
+        floor_plant(f, 0.9, 9.2, 0.8)
         lamp(f, glow, 5.0, 5.0, 6.6, time != "day")
     tint = TINT[time]
     if tint:
