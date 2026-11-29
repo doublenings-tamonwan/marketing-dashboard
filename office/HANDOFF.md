@@ -19,7 +19,7 @@
 | ส. 14 พ.ย. 10:30 | คาเฟ่เปิดใหม่ หายังไงให้เจอก่อนใคร (ความรู้สายเที่ยว) | ร่างสคริปต์ (ยังไม่ตรวจ) |
 
 ## เครื่องมือของทีม (`office/editor/`)
-`burn_subs.py` ซับไทย · `make_cover.py` หน้าปก · `emoji_quiz.py` คลิปเกมทายอีโมจิ (ธีม cream/party/bold, รูปตอนเฉลย, สติกเกอร์ท้าทาย, ปุ่มติดตาม) · `sparkles.py` วิ้ง · `glow.sh` แสงฟุ้ง · `make_music.py` ดนตรีแต่งเอง
+`burn_subs.py` ซับไทย · `make_cover.py` หน้าปก · `emoji_quiz.py` คลิปเกมทายอีโมจิ (ธีม cream/party/bold, รูปตอนเฉลย, สติกเกอร์ท้าทาย, ปุ่มติดตาม) · `sparkles.py` วิ้ง · `glow.sh` แสงฟุ้ง · `make_music.py` ดนตรีแต่งเอง · `office_vlog.py` คลิปออฟฟิศการ์ตูน (เทมเพลต `templates/office-vlog/`)
 สูตรคลิปแต่ละตัว: `weeks/2026-W46/clip1-emoji-quiz/`, `weeks/2026-W46/clip2-ai-trick/`, `projects/moo-yoo-rose-house/`
 
 ## สิ่งที่ต้องรู้

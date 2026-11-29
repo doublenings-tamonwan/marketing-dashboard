@@ -54,6 +54,11 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 - ไม่ต้องใส่ซับตอนเฉลย (การ์ดโชว์ชื่อเรื่องอยู่แล้ว) — ซับเฉพาะประโยคพูดอื่น
 - มีเสียงพากย์: ปรับเวลา start/countdown/reveal ใน plan ให้ตรงท่อนพูด (หาท่อนจากความดังเหมือนคลิปพากย์)
 
+## คลิปออฟฟิศการ์ตูน (animated office vlog — ไม่ต้องมีฟุตเทจ)
+`python3 office/editor/office_vlog.py --plan plan.json --out preview.mp4 [--music chill|cute|none] [--audio vo.wav]`
+- คู่มือ + โครง 3 ฉาก: `office/templates/office-vlog/README.md` · ตัวอย่าง plan: `office/templates/office-vlog/plan-example.json`
+- กล่องข้อความด้านล่างคือซับแล้ว **ไม่ต้องใช้ burn_subs ซ้ำ** · ใช้กับหัวข้อชีวิตพนักงานประจำ/ทริค AI
+
 ## หน้าปก
 `python3 office/editor/make_cover.py --photo <รูป/HEIC> --out cover.png --kicker "<ซีรีส์> · EP.N" --title "<หัวข้ออังกฤษ>\n<บรรทัด 2>" --pill "<หัวข้อไทย>" [--footer "<ข้อความเล็กท้ายภาพ>"] [--xc 0.5]`
 หัวข้อภาษาไทยใช้ `--thai-title`; ตรวจครอป 3:4 ตรงกลาง (ที่กริดโปรไฟล์โชว์) ว่าหัวข้อ+แถบป้ายอยู่ครบ
