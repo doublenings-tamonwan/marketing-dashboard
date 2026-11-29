@@ -110,7 +110,7 @@
 3. **เสียงพากย์** — `make_vo.py` (ต้องติดตั้งก่อน ดูด้านล่าง):
    ```
    python3 office/editor/make_vo.py --plan plan.json --out-plan plan-vo.json --out-audio vo.wav \
-       --cache vo-lines --me-refs me-refs.json
+       --cache vo-lines   # ใช้เสียงต้นแบบใน office/assets/me/voice/ อัตโนมัติ
    ```
    - เสียงเจ้าของช่อง = โคลนด้วย F5-TTS-THAI จากเสียงต้นแบบ 4 อารมณ์ (`me-refs.json`: calm/happy/excited/cute — ตัดจากไฟล์เสียงที่เจ้าของช่องส่ง
      ช่วงละ 3.5–5 วิ ใช้ `ffmpeg -ss A -to B -i full.wav` **วาง -ss ก่อน -i** ไม่งั้น afade ทำไฟล์เงียบ)
@@ -133,4 +133,5 @@ pip install --break-system-packages vocos x-transformers torchdiffeq ema-pytorch
     omegaconf hydra-core jieba pypinyin safetensors transformers accelerate ssg pythainlp python-crfsuite
 ```
 - edge-tts ผ่าน proxy: make_vo ตั้ง certifi ให้ใช้ `/root/.ccr/ca-bundle.crt` เอง · โมเดล F5 โหลดจาก huggingface (`HF_HUB_DISABLE_XET=1`)
-- ไฟล์เสียงต้นแบบของเจ้าของช่อง **ยังไม่เก็บใน git** (ที่เก็บงานเป็นสาธารณะ) → แชทใหม่ขอไฟล์เสียงจากเจ้าของช่องอีกครั้ง
+- เสียงต้นแบบของเจ้าของช่อง 4 อารมณ์เก็บที่ `office/assets/me/voice/` (`me-refs.json` = ค่าเริ่มต้นของ make_vo) — เจ้าของช่องอนุญาตให้เก็บ 2026-11-29
+  ใช้โคลนเสียง **เฉพาะคลิปของช่องนี้** เท่านั้น

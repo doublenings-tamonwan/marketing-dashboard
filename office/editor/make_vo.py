@@ -144,13 +144,18 @@ def main():
     ap.add_argument("--me-ref")
     ap.add_argument("--me-ref-text")
     ap.add_argument("--me-speed", type=float, default=0.9)
-    ap.add_argument("--me-refs", help='JSON {"calm": {"wav": ..., "text": ...}, "excited": ..., "happy": ...} เสียงต้นแบบตามอารมณ์')
+    ap.add_argument("--me-refs", default=os.path.join(HERE, "..", "assets", "me", "voice", "me-refs.json"), help='JSON {"calm": {"wav": ..., "text": ...}, "excited": ..., "happy": ...} เสียงต้นแบบตามอารมณ์')
     ap.add_argument("--cache", help="โฟลเดอร์เก็บเสียงรายประโยค (รันซ้ำไม่ต้องสร้างใหม่ + ส่งให้เจ้าของช่องฟังทีละประโยค)")
     a = ap.parse_args()
     plan = json.load(open(a.plan, encoding="utf-8"))
     new = copy.deepcopy(plan)
     clone = None
     refs = json.load(open(a.me_refs, encoding="utf-8")) if a.me_refs else None
+    if refs:  # path ใน me-refs.json นับจากโฟลเดอร์ของไฟล์ json
+        base = os.path.dirname(os.path.abspath(a.me_refs))
+        for r in refs.values():
+            if not os.path.isabs(r["wav"]):
+                r["wav"] = os.path.join(base, r["wav"])
     if refs and not a.me_ref:
         a.me_ref, a.me_ref_text = refs["calm"]["wav"], refs["calm"]["text"]
     cache = a.cache
