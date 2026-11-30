@@ -19,14 +19,14 @@
     "name": "กูจุนพโย",
     "trait": "ปากแข็งแต่ใจรัก",
     "emoji": "👑😤",
-    "photo": "PLACEHOLDER"
+    "photo": "photos/gujunpyo.png"
    },
    "b": {
     "label": "B ทีมพระรอง",
     "name": "ยุนจีฮู",
     "trait": "อยู่ข้างกันเสมอ",
     "emoji": "🎻🥺",
-    "photo": "PLACEHOLDER"
+    "photo": "photos/yoonjihoo.png"
    },
    "ask": "ทีมไหน?",
    "say": "เรื่องแรก! เอฟโฟร์เกาหลี… ทีมกูจุนพโย หรือทีมยุนจีฮู?",
@@ -43,14 +43,14 @@
     "name": "คิมทัน",
     "trait": "ทายาทที่รักจริงใจ",
     "emoji": "👑💌",
-    "photo": "PLACEHOLDER"
+    "photo": "photos/kimtan.png"
    },
    "b": {
     "label": "B ทีมพระรอง",
     "name": "ชเวยองโด",
     "trait": "แบดบอยใจบาง",
     "emoji": "😏💔",
-    "photo": "PLACEHOLDER"
+    "photo": "photos/choiyoungdo.png"
    },
    "ask": "ทีมไหน?",
    "say": "เรื่องที่สอง วุ่นรักทายาทพันล้าน… ทีมคิมทัน หรือทีมชเวยองโด?",
@@ -67,14 +67,14 @@
     "name": "นัมโดซาน",
     "trait": "เนิร์ดอัจฉริยะ",
     "emoji": "🤓💻",
-    "photo": "PLACEHOLDER"
+    "photo": "photos/namdosan.png"
    },
    "b": {
     "label": "B ทีมพระรอง",
     "name": "ฮันจีพยอง",
     "trait": "จดหมายตัวจริง",
     "emoji": "✉️🥺",
-    "photo": "PLACEHOLDER"
+    "photo": "photos/hanjipyeong.png"
    },
    "ask": "ทีมไหน?",
    "say": "เรื่องสุดท้าย สตาร์ทอัพ! ทีมนัมโดซาน… หรือทีมฮันจีพยอง?",
