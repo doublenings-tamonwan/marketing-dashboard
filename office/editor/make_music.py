@@ -7,6 +7,7 @@
 - เสียงดีดแบบอูคูเลเล่ (Karplus-Strong) + เบส + เชคเกอร์เบา ๆ คอร์ด C-G-Am-F
 - --pops: เวลา (วินาที) ที่ใส่เสียง "ป๊อป" น่ารัก ๆ ตอนซับเปลี่ยน
 - --mood: cute (ค่าเริ่มต้น, 112 bpm) | chill (84 bpm, เสียงนุ่ม ดีดช้า เสียงป๊อปเบา)
+          heartbreak (เปียโนหวานเศร้า + สตริง ค่อย ๆ ขึ้น กลองเข้าห้องที่ 3 — ซีรีส์ชวนเล่น/ทีมพระรอง)
           office (ลูฟายนุ่ม ๆ + เปียโนน่ารัก 76 bpm สวิงนิด ๆ — เจ้าของช่องเลือก 2026-11-29 สำหรับคลิปออฟฟิศการ์ตูน)
             คอร์ดแจ๊ส Fmaj7-Em7-Dm7-Cmaj7 เปียโนนุ่ม + ทำนองเปียโนเสียงสูงน่ารัก + กลองลูฟายเบา ๆ + เสียงแผ่นเสียงจาง ๆ
 """
@@ -172,19 +173,71 @@ def lofi_office(total, rng):
     return L, R
 
 
+# ---------------------------------------------------------------- heartbreak (ซีรีส์ชวนเล่น: อกหักแทนพระรอง)
+HB_PROG = [([57, 60, 64], 45), ([53, 57, 60], 41), ([48, 52, 55], 48), ([55, 59, 62], 43)]  # Am F C G
+HB_MEL = [[(0, 76, 1.5), (1.5, 74, 0.5), (2, 72, 1.0), (3, 74, 1.0)],
+          [(0, 72, 2.0), (2.5, 69, 0.5), (3, 72, 1.0)],
+          [(0, 67, 1.0), (1, 72, 1.0), (2, 76, 1.5), (3.5, 74, 0.5)],
+          [(0, 74, 2.0), (2.5, 71, 0.5), (3, 74, 1.0)]]
+
+
+def heartbreak(total, rng):
+    """เปียโนหวานเศร้า Am-F-C-G + สตริงนุ่ม ๆ ค่อย ๆ ขึ้น แล้วกลองเบา ๆ เข้าเพิ่มพลังตั้งแต่ห้องที่ 3 (ดึงคนดูให้อยู่ต่อ)"""
+    bpm = 88
+    beat = 60 / bpm
+    L = np.zeros(int(total * SR))
+    R = np.zeros_like(L)
+    bar = 4 * beat
+    t0, bi = 0.0, 0
+    while t0 < total:
+        notes, bass = HB_PROG[bi % 4]
+        energy = min(1.0, 0.45 + 0.18 * bi)
+        for k in range(8):  # อาร์เปจโจเปียโน 8 ตัว/ห้อง
+            m = notes[[0, 1, 2, 1, 0, 1, 2, 1][k]] + (12 if k in (2, 6) else 0)
+            sig = piano(hz(m), 1.6, 0.11 * energy, bright=0.8)
+            add(L, sig, t0 + k * beat / 2, 0.55)
+            add(R, sig, t0 + k * beat / 2, 0.45)
+        t = np.arange(int(SR * bar * 1.05)) / SR  # สตริงนุ่ม (ฟุ้ง ๆ)
+        pad = sum(np.sin(2 * np.pi * hz(m - 12 if i == 0 else m) * t + i) for i, m in enumerate(notes))
+        pad *= np.minimum(1, t / 0.6) * np.minimum(1, (bar * 1.05 - t) / 0.4) * 0.035 * energy
+        add(L, pad, t0, 0.9)
+        add(R, pad, t0, 1.0)
+        tb = np.arange(int(SR * bar)) / SR
+        b = np.sin(2 * np.pi * hz(bass) * tb) * np.exp(-tb * 1.2) * 0.22
+        add(L, b, t0, 1.0)
+        add(R, b, t0, 1.0)
+        for bb, m, d in HB_MEL[bi % 4]:  # ทำนองเปียโนเสียงสูง
+            sig = piano(hz(m), d * beat + 0.8, 0.16, bright=1.0)
+            add(L, sig, t0 + bb * beat, 0.5)
+            add(R, sig, t0 + bb * beat, 0.5)
+        if bi >= 2:  # กลองเบา ๆ เข้า = จังหวะเร่ง
+            for b_ in (0, 2):
+                tk = np.arange(int(SR * 0.3)) / SR
+                kk = np.sin(2 * np.pi * np.cumsum(50 + 70 * np.exp(-tk * 30)) / SR) * np.exp(-tk * 10)
+                add(L, kk, t0 + b_ * beat, 0.3)
+                add(R, kk, t0 + b_ * beat, 0.3)
+            for b_ in (1, 3):
+                n = rng.normal(0, 1, int(SR * 0.15)) * np.exp(-np.linspace(0, 12, int(SR * 0.15)))
+                add(L, lowpass(n, 5000), t0 + b_ * beat, 0.08)
+                add(R, lowpass(n, 5000), t0 + b_ * beat, 0.09)
+        t0 += bar
+        bi += 1
+    return lowpass(L, 9000), lowpass(R, 9000)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--duration", type=float, required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--mood", choices=["cute", "chill", "office"], default="cute")
+    ap.add_argument("--mood", choices=["cute", "chill", "office", "heartbreak"], default="cute")
     ap.add_argument("--pops", default="", help="comma-separated seconds")
     ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args()
 
     rng = np.random.default_rng(a.seed)
-    if a.mood == "office":
+    if a.mood in ("office", "heartbreak"):
         total = a.duration + 1.0
-        L, R = lofi_office(total, rng)
+        L, R = (lofi_office if a.mood == "office" else heartbreak)(total, rng)
         for p in filter(None, a.pops.split(",")):
             sp = pop_sfx(rng)
             add(L, sp, float(p), 0.08)
