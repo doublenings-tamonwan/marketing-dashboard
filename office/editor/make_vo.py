@@ -314,6 +314,18 @@ def main():
                 b = breath(seed=si * 31 + di, level=0.045 if emo != "tired" else 0.06)
                 placed.append((max(0.0, sc["start"] + at + DOTS - 0.34), b))
             print(f"ฉาก {si + 1} {spk:5s} {emo:8s} {dur:4.1f} วิ  {text}")
+        fxs = sc.get("fx", [])
+        cheers = [f for f in fxs if f["type"] == "cheers"]
+        if cheers and cursor is not None:  # ฉากฉลอง: เริ่มหลังฟองสุดท้ายจบ (เสียงพากย์ยาวขึ้น ต้องเลื่อนตาม)
+            T = round(sc["dialog"][-1]["until"], 2)
+            d0 = cheers[0]["at"]
+            for f in fxs:
+                f["at"] = round(T + (f["at"] - d0), 2)
+            if sc.get("team_pop"):
+                sc["team_pop"]["at"] = round(T - 0.55, 2)
+            for c in sc.get("cards", []):
+                if "until" in c:
+                    c["until"] = T
         need = (cursor - GAP + 0.25) if cursor is not None else (old_end - old_start)
         for c in sc.get("cards", []):
             need = max(need, c.get("at", 0) + 1.2)
