@@ -202,8 +202,8 @@ def main():
                          820 + math.sin(t * 2 + 1) * 6, 1.0, min(1, kb * 1.5))
             if tl > 0.45:
                 kv = ease_back((tl - 0.45) / 0.25)
-                paste_center(fr, vs.rotate(math.sin(t * 3) * 8, resample=Image.BICUBIC), W / 2, 820,
-                             kv * (1 + 0.06 * math.sin(t * 8)))
+                paste_center(fr, vs.rotate(math.sin(t * 3) * 8, resample=Image.BICUBIC), W / 2, 660,
+                             0.85 * kv * (1 + 0.06 * math.sin(t * 8)))
             # ทีมไหน? + นับถอยหลัง
             if tl > 0.9:
                 q = text_layer([("ทีมไหน?", F("Prompt-SemiBold.ttf", 76), PINK)])
