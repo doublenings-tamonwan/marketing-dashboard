@@ -91,7 +91,19 @@ def photo_box(path, w, h, base):
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=28, fill=255)
     if path and path != "PLACEHOLDER":
         p = path if os.path.isabs(path) else os.path.join(base, path)
-        im = ImageOps.fit(ImageOps.exif_transpose(Image.open(p)).convert("RGBA"), (w, h), centering=(0.5, 0.3))
+        src = ImageOps.exif_transpose(Image.open(p)).convert("RGBA")
+        if src.getchannel("A").getextrema()[0] < 250:  # ไดคัท (พื้นโปร่ง) → วางบนพื้นพาสเทล ตัวอยู่ล่างกรอบ
+            bgc = Image.new("RGBA", (w, h), (255, 236, 244, 255))
+            gd = ImageDraw.Draw(bgc)
+            for y in range(h):
+                k = y / h
+                gd.line((0, y, w, y), fill=(int(255 - 30 * k), int(236 - 20 * k), int(244 + 6 * k), 255))
+            sc = min(w * 0.95 / src.width, h * 1.0 / src.height)
+            src = src.resize((int(src.width * sc), int(src.height * sc)), Image.LANCZOS)
+            bgc.alpha_composite(src, ((w - src.width) // 2, h - src.height))
+            im = bgc
+        else:
+            im = ImageOps.fit(src, (w, h), centering=(0.5, 0.3))
     else:
         im = Image.new("RGBA", (w, h), (232, 226, 240, 255))
         d = ImageDraw.Draw(im)
