@@ -35,8 +35,7 @@ def main(src, out):
         (fit(P("9d445c14-image.jpg")), "ที่ 1 · สถานีรถไฟ"),
         (fit(P("001e574b-image.jpg")), "ที่ 2 · คาเฟ่แผ่นเสียง"),
         (fit(P("5c631b12-image.jpg")), "ที่ 3 · มุมกระจกคาเฟ่"),
-        # ครอปป้ายรูปดาราด้านบนออก
-        (fit(P("dc9c0fce-image.jpg"), (532, 1250, 1532, 2583)), "ที่ 4 · หน้าร้านชิล ๆ"),
+        (fit(P("749226f1-image.jpg")), "ที่ 4 · หน้าคาเฟ่หัวหิน"),
     ]
     for i, (im, label) in enumerate(slides, 1):
         im = im.convert("RGBA")
@@ -47,7 +46,7 @@ def main(src, out):
             shadow_text(im, (W/2, 535), "ปัดดูลุคถัดไป →", font("Prompt-Medium.ttf", 42))
         pill(im, H - 150, label)
         if i == 4:
-            shadow_text(im, (W/2, H - 260), "พิกัดเสื้ออยู่ในตะกร้า", font("Prompt-SemiBold.ttf", 64))
+            shadow_text(im, (W/2, 140), "พิกัดเสื้ออยู่ในตะกร้า", font("Prompt-SemiBold.ttf", 64))
         im.convert("RGB").save(os.path.join(out, f"slide{i}.jpg"), quality=93)
     print("ok", out)
 
