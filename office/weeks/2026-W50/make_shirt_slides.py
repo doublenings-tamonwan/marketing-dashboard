@@ -7,6 +7,10 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 FONTS = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "fonts")
 PILL_BG, PILL_FG = (255, 214, 231), (122, 14, 59)
 W, H = 1080, 1440
+VIDEO = len(sys.argv) > 3 and sys.argv[3] == "video"  # 9:16 สำหรับทำคลิป
+if VIDEO: H = 1920
+TOP = 130 if VIDEO else 0      # เว้นแถบบนของแอป
+BOT = 430 if VIDEO else 150    # เว้นแคปชัน/ปุ่มตะกร้าด้านล่าง
 
 def font(n, s): return ImageFont.truetype(os.path.join(FONTS, n), s, layout_engine=ImageFont.Layout.RAQM)
 
@@ -55,13 +59,17 @@ def main(src, out):
     for i, (im, label) in enumerate(slides, 1):
         im = clear_skin(im).convert("RGBA")
         if i == 1:
-            pill(im, 170, "เซฟไว้ก่อน!", 54)
-            shadow_text(im, (W/2, 300), "เสื้อตัวเดียว", font("Prompt-SemiBold.ttf", 104))
-            shadow_text(im, (W/2, 425), "ถ่ายรอดทุกมุม", font("Prompt-SemiBold.ttf", 104))
-            shadow_text(im, (W/2, 535), "ปัดดูลุคถัดไป →", font("Prompt-Medium.ttf", 42))
-        pill(im, H - 150, label)
-        if i > 1:
-            shadow_text(im, (W/2, H - 255), "S'MORE Cafe หัวหิน", font("Prompt-Medium.ttf", 46))
+            pill(im, 170 + TOP, "เซฟไว้ก่อน!", 54)
+            shadow_text(im, (W/2, 300 + TOP), "เสื้อตัวเดียว", font("Prompt-SemiBold.ttf", 104))
+            shadow_text(im, (W/2, 425 + TOP), "ถ่ายรอดทุกมุม", font("Prompt-SemiBold.ttf", 104))
+            shadow_text(im, (W/2, 535 + TOP), "ดูให้ครบ 4 มุม" if VIDEO else "ปัดดูลุคถัดไป →", font("Prompt-Medium.ttf", 42))
+        if VIDEO and i > 1:  # คลิป: ป้ายไว้ด้านบน ไม่บังชุด/ไม่โดนแคปชันทับ
+            pill(im, TOP + 150, label)
+            shadow_text(im, (W/2, TOP + 255), "S'MORE Cafe หัวหิน", font("Prompt-Medium.ttf", 46))
+        else:
+            pill(im, H - BOT, label)
+            if i > 1:
+                shadow_text(im, (W/2, H - BOT - 105), "S'MORE Cafe หัวหิน", font("Prompt-Medium.ttf", 46))
         im.convert("RGB").save(os.path.join(out, f"slide{i}.jpg"), quality=93)
     print("ok", out)
 
