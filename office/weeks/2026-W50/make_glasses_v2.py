@@ -40,7 +40,7 @@ def pill(img, cy, t, size=52):
 
 def main():
     out, spec = sys.argv[1], json.load(open(sys.argv[2]))
-    shots = spec["shots"]; n = len(shots)
+    shots = spec["shots"]; n = len(shots); U = spec.get("unit", "ลุค")
     bases = [base(s) for s in shots]; endb = base(spec["end"])
     HOOK, CUT, END = 1.5, 0.6, 2.2
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
@@ -52,8 +52,8 @@ def main():
     for i in range(k):
         t = i / k; z = 1.6 - 0.6 * min(1, t * 1.6)
         im = frame(bases[0], z)
-        text(im, (W/2, 300), "แว่นอันเดียว", 100); text(im, (W/2, 425), "ใส่มาแล้วกี่ลุค?", 88)
-        if t > 0.55: pill(im, H - 560, f"ลุค 1 · {shots[0]['label']}")
+        text(im, (W/2, 300), "แว่นอันเดียว", 100); text(im, (W/2, 425), spec.get("hook2", "ใส่มาแล้วกี่ลุค?"), 88)
+        if t > 0.55: pill(im, H - 560, f"{U} 1 · {shots[0]['label']}")
         emit(im)
     # ช็อตถัดไป: ตัดเร็ว ซูมกระแทก + แฟลชขาว
     for j in range(1, n):
@@ -61,7 +61,7 @@ def main():
         for i in range(k):
             t = i / k; z = 1.14 - 0.14 * min(1, t * 3)
             im = frame(bases[j], z)
-            pill(im, H - 560, f"ลุค {j+1} · {shots[j]['label']}")
+            pill(im, H - 560, f"{U} {j+1} · {shots[j]['label']}")
             text(im, (W/2, 330), str(j + 1), 190)
             if i < 2: im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, 150 - i * 70)))
             emit(im)
@@ -71,7 +71,7 @@ def main():
         t = i / k; z = 1.0 + 0.9 * min(1, t * 1.4)
         im = frame(endb, z)
         if i < 2: im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, 150 - i * 70)))
-        text(im, (W/2, 330), f"{n} ลุค 2 ประเทศ", 104)
+        text(im, (W/2, 330), f"{n} {U} 2 ประเทศ", 104)
         if t > 0.35: text(im, (W/2, 1320), "ทริปหน้าพาไปไหนดี?", 76)
         if t > 0.55: pill(im, 1460, "เมนต์บอกหน่อย 👇".replace(" 👇", ""), 56)
         emit(im)
