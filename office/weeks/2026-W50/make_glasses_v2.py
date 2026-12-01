@@ -25,6 +25,19 @@ def frame(b, z):
     x0 = min(max(x0, 0), w - cw); y0 = min(max(y0, 0), h - ch)
     return big.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.BILINEAR).convert("RGBA")
 
+def tile(b, tw, th, k=1.7):
+    big, gx, gy = b
+    cw, ch = tw * k, th * k
+    x0 = min(max(gx - cw / 2, 0), big.width - cw); y0 = min(max(gy - ch * 0.42, 0), big.height - ch)
+    return big.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((tw, th), Image.LANCZOS).convert("RGBA")
+
+def grid_layout(n):
+    """ช่องโลโก้/ชื่อ 1 ช่อง + รูป n ช่อง เรียง 2 คอลัมน์"""
+    cols, gap, top = 2, 14, 150
+    rows = (n + 1 + cols - 1) // cols
+    tw = (W - gap * 3) // 2; th = (H - top - 180 - gap * (rows - 1)) // rows
+    return [(gap + (i % 2) * (tw + gap), top + (i // 2) * (th + gap), tw, th) for i in range(n + 1)]
+
 def text(img, xy, t, size, w="SemiBold"):
     f = font(f"Prompt-{w}.ttf", size)
     sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
@@ -42,28 +55,56 @@ def main():
     out, spec = sys.argv[1], json.load(open(sys.argv[2]))
     shots = spec["shots"]; n = len(shots); U = spec.get("unit", "ลุค")
     bases = [base(s) for s in shots]; endb = base(spec["end"])
-    HOOK, CUT, END = 1.5, 0.6, 2.2
+    HOOK, CUT, END = 1.5, 0.55, 2.2
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                           "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
                           "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     def emit(img): p.stdin.write(img.convert("RGB").tobytes())
-    # ช็อต 1 + ฮุก: ซูมออกจากแว่น
-    k = int(HOOK * FPS)
+    # เปิด: รวมทุกที่บนจอเดียว (ช่องเด้งเข้าทีละช่อง) → พุ่งเข้าช่องแรก แล้วแตกเป็นทีละที่
+    L = grid_layout(n)
+    tiles = [tile(bases[j], L[j + 1][2], L[j + 1][3]) for j in range(n)]
+    bg = Image.new("RGBA", (W, H), (255, 236, 244, 255))
+    def grid(upto):
+        g = bg.copy()
+        x, y, tw, th = L[0]
+        ImageDraw.Draw(g).rounded_rectangle((x, y, x + tw, y + th), 28, fill=PILL_BG)
+        d = ImageDraw.Draw(g)
+        d.text((x + tw/2, y + th/2 - 70), "แว่นอันเดียว", font=font("Prompt-SemiBold.ttf", 62), fill=PILL_FG, anchor="mm")
+        d.text((x + tw/2, y + th/2 + 10), spec.get("hook2", "พาไปมาแล้ว"), font=font("Prompt-SemiBold.ttf", 50), fill=PILL_FG, anchor="mm")
+        d.text((x + tw/2, y + th/2 + 80), "กี่ที่?", font=font("Prompt-SemiBold.ttf", 62), fill=PILL_FG, anchor="mm")
+        for j in range(n):
+            s = max(0.0, min(1.0, upto - j))
+            if s <= 0: continue
+            x, y, tw, th = L[j + 1]
+            sc = 0.6 + 0.4 * (1 - (1 - s) ** 3) + (0.06 * (1 - s) * s * 4)
+            tl = tiles[j].resize((max(1, int(tw * sc)), max(1, int(th * sc))))
+            m = Image.new("L", tl.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, tl.width, tl.height), 24, fill=255)
+            g.paste(tl, (int(x + (tw - tl.width) / 2), int(y + (th - tl.height) / 2)), m)
+        return g
+    k = int(1.8 * FPS)
     for i in range(k):
-        t = i / k; z = 1.6 - 0.6 * min(1, t * 1.6)
-        im = frame(bases[0], z)
-        text(im, (W/2, 300), "แว่นอันเดียว", 100); text(im, (W/2, 425), spec.get("hook2", "ใส่มาแล้วกี่ลุค?"), 88)
-        if t > 0.55: pill(im, H - 560, f"{U} 1 · {shots[0]['label']}")
+        emit(grid(i / FPS / 0.1))          # ช่องละ 0.1 วิ แล้วค้าง
+    G0 = grid(99); x, y, tw, th = L[1]; full = frame(bases[0], 1.0)
+    k = int(0.45 * FPS)
+    for i in range(k):
+        t = (i + 1) / k; e = t * t
+        s = 1 + (max(W / tw, H / th) - 1) * e
+        cx, cy = x + tw / 2, y + th / 2
+        nw, nh = int(W * s), int(H * s)
+        z = G0.resize((nw, nh), Image.BILINEAR)
+        ox, oy = int(cx * s - W / 2 - (cx - W / 2) * e * 0), int(cy * s - H / 2)
+        ox = int(cx * s - W / 2); im = bg.copy(); im.paste(z, (-ox, -oy))
+        if t > 0.75: im = Image.blend(im, full, (t - 0.75) / 0.25)
         emit(im)
-    # ช็อตถัดไป: ตัดเร็ว ซูมกระแทก + แฟลชขาว
-    for j in range(1, n):
+    # ทีละที่: ตัดเร็ว ซูมกระแทก + แฟลชขาว
+    for j in range(0, n):
         k = int(CUT * FPS)
         for i in range(k):
             t = i / k; z = 1.14 - 0.14 * min(1, t * 3)
             im = frame(bases[j], z)
             pill(im, H - 560, f"{U} {j+1} · {shots[j]['label']}")
             text(im, (W/2, 330), str(j + 1), 190)
-            if i < 2: im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, 150 - i * 70)))
+            if i < 2 and j > 0: im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, 150 - i * 70)))
             emit(im)
     # จบ: ซูมเข้าแว่น + สรุป + ชวนเมนต์
     k = int(END * FPS)
