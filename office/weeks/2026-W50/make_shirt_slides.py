@@ -1,4 +1,4 @@
-"""สไลด์รูป 'เซฟไว้ก่อน! เสื้อตัวเดียว เที่ยวได้ 4 ที่' (ปักตะกร้าเสื้อปาดไหล่)
+"""สไลด์รูป 'เซฟไว้ก่อน! เสื้อตัวเดียว ถ่ายรอดทุกมุม' (ปักตะกร้าเสื้อปาดไหล่)
 ใช้: python3 make_shirt_slides.py <โฟลเดอร์รูป> <โฟลเดอร์ผลลัพธ์>
 รูปของเจ้าของช่องไม่ commit — เก็บไว้นอก repo"""
 import os, sys
@@ -32,21 +32,21 @@ def main(src, out):
     os.makedirs(out, exist_ok=True)
     P = lambda n: Image.open(os.path.join(src, n))
     slides = [
-        (fit(P("9d445c14-image.jpg")), "ที่ 1 · สถานีรถไฟ"),
-        (fit(P("001e574b-image.jpg")), "ที่ 2 · คาเฟ่แผ่นเสียง"),
-        (fit(P("5c631b12-image.jpg")), "ที่ 3 · มุมกระจกคาเฟ่"),
-        (fit(P("749226f1-image.jpg")), "ที่ 4 · หน้าคาเฟ่หัวหิน"),
+        (fit(P("9d445c14-image.jpg")), "มุม 1 · สถานีรถไฟ"),
+        (fit(P("001e574b-image.jpg")), "มุม 2 · ผนังแผ่นเสียง"),
+        (fit(P("5c631b12-image.jpg")), "มุม 3 · กระจกในร้าน"),
+        (fit(P("749226f1-image.jpg")), "มุม 4 · หน้าร้าน"),
     ]
     for i, (im, label) in enumerate(slides, 1):
         im = im.convert("RGBA")
         if i == 1:
             pill(im, 170, "เซฟไว้ก่อน!", 54)
             shadow_text(im, (W/2, 300), "เสื้อตัวเดียว", font("Prompt-SemiBold.ttf", 104))
-            shadow_text(im, (W/2, 425), "เที่ยวได้ 4 ที่", font("Prompt-SemiBold.ttf", 104))
+            shadow_text(im, (W/2, 425), "ถ่ายรอดทุกมุม", font("Prompt-SemiBold.ttf", 104))
             shadow_text(im, (W/2, 535), "ปัดดูลุคถัดไป →", font("Prompt-Medium.ttf", 42))
         pill(im, H - 150, label)
-        if i == 4:
-            shadow_text(im, (W/2, 140), "พิกัดเสื้ออยู่ในตะกร้า", font("Prompt-SemiBold.ttf", 64))
+        if i > 1:
+            shadow_text(im, (W/2, H - 255), "S'MORE Cafe หัวหิน", font("Prompt-Medium.ttf", 46))
         im.convert("RGB").save(os.path.join(out, f"slide{i}.jpg"), quality=93)
     print("ok", out)
 
