@@ -14,6 +14,7 @@ plan.json:
   ไม่ใส่ = ใช้อีโมจิแทน · ห้ามภาพฉากจากซีรีส์ (กติกาทีม) · เจ้าของช่องตัดสินใจเรื่องลิขสิทธิ์รูปเอง
 - --vo = เสียงพากย์ด้วยเสียงเจ้าของช่อง (โคลน, make_vo.py) จาก "say" + "emo" แล้วยืดเวลาแต่ละช่วงให้พอดีเสียง
   (บันทึกเวลาใหม่ไว้ที่ <plan>-vo.json)
+- ปก: `--cover ปก.png` (มีรูปพระรองครบ = ปกโพลารอยด์หน้าพระรอง 2x2 + หัวใจแตก) · `--cover-only` ทำแค่ปก
 - ลูกเล่นดึงคนดู: ซูมกระแทก + จอสั่นตอนฮุก · การ์ดฟาดเข้า · VS หมุน · นับ 3-2-1 + ติ๊ก · แถบความคืบหน้า 3 รอบ
 - --cover = ทำภาพปก (แถบ "<series> · EP.N" + ฮุก + A vs B + มาสคอต)
 - ไม่มีตัวเลขผลโหวต (ห้ามแต่งตัวเลข)
@@ -256,21 +257,71 @@ def make_voice(plan, cache_dir):
     return track[: int(t * sr)], sr
 
 
-def render_cover(plan, out, mascot):
+def broken_heart(size=230):
+    """หัวใจแตก (วาดเอง ไม่ใช้อีโมจิ) — ไว้กลางปก"""
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c, s = size / 2, size * 0.42
+    for off, col in ((8, LINE), (0, (238, 52, 92))):
+        heart(d, c + off * 0.5, c - 10 + off * 0.5, s, col)
+    crack = [(c - 6, c - 10 - s * 0.55), (c + 18, c - 10 - s * 0.15), (c - 16, c - 10 + s * 0.2),
+             (c + 12, c - 10 + s * 0.55), (c, c - 10 + s * 1.08)]
+    d.line(crack, fill=(255, 255, 255), width=14, joint="curve")
+    d.ellipse((c - s * 0.62, c - 10 - s * 0.42, c - s * 0.34, c - 10 - s * 0.14), fill=(255, 255, 255, 160))
+    return im
+
+
+def polaroid(spec, tag, base, rot):
+    """การ์ดรูปพระรองแบบโพลารอยด์ + ชื่อ + ป้ายปี"""
+    w, h = 380, 470
+    im = Image.new("RGBA", (w + 30, h + 30), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((14, 20, w + 14, h + 20), radius=26, fill=(0, 0, 0, 50))
+    d.rounded_rectangle((0, 0, w, h), radius=26, fill=(255, 255, 255), outline=LINE, width=6)
+    ph = photo_box(spec.get("photo"), w - 40, 320, base)
+    im.alpha_composite(ph, (20, 20))
+    f = fit_font(spec["name"], "Prompt-SemiBold.ttf", 52, w - 40)
+    d.text((w / 2, 378), spec["name"], font=f, fill=INK, anchor="mm")
+    old = "ตำนาน" in tag
+    col = (255, 196, 64) if old else BLUE
+    tf = F("Prompt-SemiBold.ttf", 32)
+    tw = d.textlength(tag, font=tf)
+    d.rounded_rectangle((w / 2 - tw / 2 - 22, 410, w / 2 + tw / 2 + 22, 456), radius=23, fill=col)
+    d.text((w / 2, 433), tag, font=tf, fill=INK if old else (255, 255, 255), anchor="mm")
+    return im.rotate(rot, resample=Image.BICUBIC, expand=True)
+
+
+def render_cover(plan, out, mascot, base="."):
+    """ปก: หน้าพระรองทุกเรื่อง (โพลารอยด์ 2x2) + หัวใจแตกกลางจอ + ฮุก — วางของสำคัญในช่วงกลาง 3:4"""
     fr = background()
     floating_hearts(fr, 3.0)
     d = ImageDraw.Draw(fr)
     if plan.get("series"):
-        kicker_pill(d, f"{plan['series']} · EP.{plan.get('ep', 1)}")
-    paste_center(fr, boxed(plan["hook"]["text"], 92), W / 2, 560)
-    for i, txt in enumerate(("A", "B")):
-        col = PINK if txt == "A" else BLUE
-        x = W / 2 + (-170 if i == 0 else 170)
-        d.ellipse((x - 85, 790 - 85, x + 85, 790 + 85), fill=col, outline=LINE, width=8)
-        d.text((x, 795), txt, font=F("Kanit-Bold.ttf", 110), fill=(255, 255, 255), anchor="mm")
-    paste_center(fr, vs_badge(), W / 2, 790, 0.7)
-    paste_center(fr, text_layer([("ทีมไหน? เมนต์บอก!", F("Prompt-SemiBold.ttf", 70), PINK)]), W / 2, 960)
-    paste_center(fr, mascot, W / 2, 1330)
+        kicker_pill(d, f"{plan['series']} · EP.{plan.get('ep', 1)}", y=250)
+    paste_center(fr, boxed(plan["hook"]["text"], 80, rot=-2), W / 2, 470)
+    rounds = plan["rounds"][:4]
+    has_photo = all(r["b"].get("photo") not in (None, "PLACEHOLDER") for r in rounds)
+    if has_photo:
+        spots = [(295, 885), (785, 885), (295, 1385), (785, 1385)][:len(rounds)]
+        rots = [4, -3, -4, 3]
+        for (x, y), r, rt in zip(spots, rounds, rots):
+            parts = r.get("show_en", "").split("·")
+            tag = parts[-1].strip() if len(parts) > 1 else r.get("show_th", "")
+            paste_center(fr, polaroid(r["b"], tag, base, rt), x, y)
+        paste_center(fr, broken_heart(230), W / 2, 1135)
+        paste_center(fr, text_layer([("ทีมพระรอง หรือ ทีมพระเอก?", F("Prompt-SemiBold.ttf", 58), INK), ("เมนต์บอก!", F("Prompt-SemiBold.ttf", 70), PINK)]), W / 2 - 60, 1745)
+        m = mascot.copy()
+        m.thumbnail((220, 260))
+        fr.alpha_composite(m, (W - m.width - 30, H - m.height - 20))
+    else:
+        for i, txt in enumerate(("A", "B")):
+            col = PINK if txt == "A" else BLUE
+            x = W / 2 + (-170 if i == 0 else 170)
+            d.ellipse((x - 85, 790 - 85, x + 85, 790 + 85), fill=col, outline=LINE, width=8)
+            d.text((x, 795), txt, font=F("Kanit-Bold.ttf", 110), fill=(255, 255, 255), anchor="mm")
+        paste_center(fr, vs_badge(), W / 2, 790, 0.7)
+        paste_center(fr, text_layer([("ทีมไหน? เมนต์บอก!", F("Prompt-SemiBold.ttf", 70), PINK)]), W / 2, 960)
+        paste_center(fr, mascot, W / 2, 1330)
     fr.convert("RGB").save(out)
 
 
@@ -281,6 +332,7 @@ def main():
     ap.add_argument("--music", default="heartbreak", choices=["heartbreak", "cute", "office", "chill", "none"])
     ap.add_argument("--vo", action="store_true", help="ใส่เสียงพากย์ด้วยเสียงเจ้าของช่อง (โคลน)")
     ap.add_argument("--cover", help="บันทึกภาพปกด้วย")
+    ap.add_argument("--cover-only", action="store_true", help="ทำแค่ภาพปก ไม่ทำคลิป")
     a = ap.parse_args()
     plan = json.load(open(a.plan, encoding="utf-8"))
     base = os.path.dirname(os.path.abspath(a.plan))
@@ -305,7 +357,10 @@ def main():
     mascot_cheer = draw_nagaji(pose="cheer", face="happy", height=430, outfit="school")
     mascot_wow = draw_nagaji(pose="point", face="surprised", height=430, outfit="school")
     if a.cover:
-        render_cover(plan, a.cover, mascot_wow)
+        render_cover(plan, a.cover, mascot_wow, base)
+        if a.cover_only:
+            print("ปก:", a.cover)
+            return
     hook = plan.get("hook")
     hook_img = boxed(hook["text"]) if hook else None
     digits = {n: countdown_digit(n) for n in (1, 2, 3)}
