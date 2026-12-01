@@ -15,6 +15,21 @@ def fit(img, box=None):
     if box: img = img.crop(box)
     return ImageOps.fit(img, (W, H), Image.LANCZOS)
 
+def clear_skin(img, glow=0.22, bright=1.09, smooth=0.28):
+    """ฟิลเตอร์หน้าใสแบบช่อง: แสงฟุ้ง (เหมือน glow.sh 0.2) + สว่างขึ้นนิด + ผิวเนียนเบา ๆ + โทนอุ่น
+    ไม่ปรับสีเสื้อเกินจริง (สีสินค้าต้องตรงกับของจริง)"""
+    from PIL import ImageChops, ImageEnhance
+    img = img.convert("RGB")
+    soft = img.filter(ImageFilter.GaussianBlur(3))
+    img = Image.blend(img, soft, smooth)
+    lut = [int(255 * (max(0, i/255 - 0.55) / 0.45) ** 1.0 * 1.0) if i > 140 else int(i * 0.45) for i in range(256)]
+    hi = img.point(lut * 3).filter(ImageFilter.GaussianBlur(28))
+    img = Image.blend(img, ImageChops.screen(img, hi), glow)
+    img = ImageEnhance.Brightness(img).enhance(bright)
+    r, g, b = img.split()
+    r = r.point(lambda v: min(255, int(v * 1.015))); b = b.point(lambda v: int(v * 0.99))
+    return ImageEnhance.Color(Image.merge("RGB", (r, g, b))).enhance(1.04)
+
 def shadow_text(img, xy, text, f, fill="white"):
     sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
     ImageDraw.Draw(sh).text((xy[0], xy[1] + 5), text, font=f, fill=(0, 0, 0, 150), anchor="mm")
@@ -38,7 +53,7 @@ def main(src, out):
         (fit(P("749226f1-image.jpg")), "มุม 4 · หน้าร้าน"),
     ]
     for i, (im, label) in enumerate(slides, 1):
-        im = im.convert("RGBA")
+        im = clear_skin(im).convert("RGBA")
         if i == 1:
             pill(im, 170, "เซฟไว้ก่อน!", 54)
             shadow_text(im, (W/2, 300), "เสื้อตัวเดียว", font("Prompt-SemiBold.ttf", 104))
