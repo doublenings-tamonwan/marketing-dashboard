@@ -32,7 +32,7 @@ def main(src, out):
     os.makedirs(out, exist_ok=True)
     P = lambda n: Image.open(os.path.join(src, n))
     slides = [
-        (fit(P("9d445c14-image.jpg")), "มุม 1 · สถานีรถไฟ"),
+        (fit(P("9d445c14-image.jpg")), "มุม 1 · สถานีรถไฟหัวหิน"),
         (fit(P("001e574b-image.jpg")), "มุม 2 · ผนังแผ่นเสียง"),
         (fit(P("5c631b12-image.jpg")), "มุม 3 · กระจกในร้าน"),
         (fit(P("749226f1-image.jpg")), "มุม 4 · หน้าร้าน"),
