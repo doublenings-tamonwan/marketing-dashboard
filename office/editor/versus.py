@@ -210,7 +210,7 @@ def make_voice(plan, cache_dir):
         if not seg or not seg.get("say"):
             continue
         emo = seg.get("emo", "happy")
-        h = hashlib.md5(f"{seg['say']}|{emo}|v2".encode()).hexdigest()[:10]
+        h = hashlib.md5(f"{seg['say']}|{emo}|v3".encode()).hexdigest()[:10]
         path = os.path.join(cache_dir, f"{key}-{h}.wav")
         if os.path.exists(path):
             out[key] = mv.read_wav(path)
@@ -219,7 +219,7 @@ def make_voice(plan, cache_dir):
             clone = mv.Clone(refs["calm"]["wav"], refs["calm"]["text"])
         rk, sp, st = mv.ME_EMO.get(emo, mv.ME_EMO["happy"])
         r_ = refs.get(rk) or refs["calm"]
-        x, _ = clone.best(seg["say"], takes=2, speed=sp, ref=r_["wav"], ref_text=r_["text"])
+        x, _ = clone.best(seg["say"], takes=4, speed=sp, ref=r_["wav"], ref_text=r_["text"])
         au = mv.room_chain(mv.pitch_shift(x, st))
         with wave.open(path, "wb") as w:
             w.setnchannels(1)

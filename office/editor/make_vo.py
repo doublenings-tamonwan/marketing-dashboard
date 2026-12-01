@@ -50,9 +50,9 @@ VOICES = {  # edge-tts
 # อารมณ์ต่อประโยค ("emo" ใน dialog) → ปรับเสียงให้ขึ้นลงตามเรื่อง
 # เจ้าของช่อง (โคลน): เลือกเสียงต้นแบบตามอารมณ์จาก --me-refs + ความเร็ว + คีย์
 ME_EMO = {  # emo: (ref ที่ใช้, speed, semitones)
-    "calm": ("calm", 0.9, 0), "happy": ("happy", 0.95, 0.5), "excited": ("excited", 1.0, 1.0),
+    "calm": ("calm", 0.9, 0), "happy": ("happy", 0.95, 0.2), "excited": ("excited", 1.0, 0.4),
     "tired": ("calm", 0.8, -1.2), "worried": ("calm", 0.85, -0.6), "angry": ("excited", 0.95, -0.5),
-    "sassy": ("happy", 1.0, 0.5), "dramatic": ("excited", 0.9, 0.8), "cute": ("cute", 0.95, 0.5),
+    "sassy": ("happy", 1.0, 0.5), "dramatic": ("excited", 0.92, 0.3), "cute": ("cute", 0.95, 0.5),
 }
 # ทีม edge-tts: ปรับ rate/pitch เพิ่มจากค่าประจำตัว
 EDGE_EMO = {
@@ -116,15 +116,36 @@ class Clone:
                              step=32, cfg=cfg, speed=speed)
         return trim(np.asarray(wav, dtype=np.float32))
 
-    def best(self, text, takes=2, **kw):
-        """สร้างหลายแบบ แล้วเลือกแบบที่ถอดคำกลับมาตรงบทที่สุด (ตัดแบบที่พูดเพี้ยน/ตกคำทิ้ง)"""
+    def best(self, text, takes=4, good=0.9, **kw):
+        """สร้างหลายแบบ แล้วเลือกแบบที่ถอดคำกลับมาตรงบทที่สุด (ตัดแบบที่พูดเพี้ยน/ตกคำทิ้ง)
+        หยุดก่อนครบเมื่อได้แบบที่ชัดพอ (≥ good) · ข้อความผ่านพจนานุกรมออกเสียง (PRON) ก่อนเสมอ"""
+        text = speakable(text)
         cands = []
         for k in range(takes):
             sp = kw.get("speed", 0.9) * (1 + (0.03 if k % 2 else -0.02))
             x = self.line(text, seed=1234 + 977 * k, **dict(kw, speed=sp))
             cands.append((similarity(x, text), k, x))
+            if cands[-1][0] >= good:
+                break
         cands.sort(key=lambda c: -c[0])
         return cands[0][2], cands[0][0]
+
+
+# ---------------------------------------------------------------- พจนานุกรมออกเสียง (เฉพาะเสียง ไม่เปลี่ยนตัวหนังสือบนจอ)
+# ชื่อเกาหลี/คำอังกฤษที่โมเดลไทยอ่านเพี้ยน → สะกดตามเสียงไทย · เพิ่มได้เรื่อย ๆ (ทดสอบด้วยการถอดคำกลับ)
+PRON = {
+    "…": ", ", "...": ", ",
+    "ชเว": "เชว", "พโย": "เพียว", "โดซาน": "โด ซาน", "จีพยอง": "จี เพียง",
+    "ทายาท": "ทา ยาด", "พันล้าน": "พัน ล้าน", "สตาร์ทอัพ": "สตาร์ท อัพ",
+    "เมนต์": "เม้น", "ซอนแจ": "ซอน แจ", "แทซอง": "แท ซอง", "ซูโฮ": "ซู โฮ", "ซอจุน": "ซอ จุน",
+    "จีอุง": "จี อุง", "ดูชิก": "ดู ชิก", "ซองฮยอน": "ซอง ฮยอน",
+}
+
+
+def speakable(text):
+    for k, v in PRON.items():
+        text = text.replace(k, v)
+    return " ".join(text.split())
 
 
 _ASR = None
