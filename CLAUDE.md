@@ -50,4 +50,9 @@ session หลักทำหน้าที่ **หัวหน้าทีม
 - แนบไฟล์คลิปแล้วขอให้ตัดต่อ → `script-writer` เขียนข้อความบนจอ แล้ว `video-editor` ตัดต่อ จากนั้นหัวหน้าทีมดูเฟรมเช็กเอง แล้วส่งไฟล์ตัวอย่างให้ตรวจ (ไม่ commit ไฟล์วิดีโอ) — ซับไทยต้องใช้ `office/editor/burn_subs.py` เท่านั้น
 - "ทำ ออฟฟิศนี้มีบั๊ก EP.N" → ทำตามสูตรใน `office/templates/office-vlog/README.md` (บท → ตรวจ → เสียงพากย์ให้ฟังก่อน → รวมคลิป → ปก/แคปชัน)
 - ถาม "ควรลงคลิปอะไรต่อ" หรือขอแผนคอนเทนต์ → เรียก `creative-planner` อัปเดต `office/creative/content-plan.md`
+- `/genz-vlog` — วางโครงตัดต่อคลิป vlog สไตล์ Gen Z (ฮุก 3 วิ, jump cut, B-roll, ซูมกระแทก, SFX, ซับ, วนลูป) เป็นตารางไทม์ไลน์ + คิวตัดต่อส่งต่อ `video-editor`/AI/CapCut
+- `/edit-tips` — คู่มือเทคนิคการตัดคลิป (เปิดรัว ช็อต ≤ 2 วิ ซูมกระแทก แว่นขยาย ทริค CapCut) ใช้ตอนตัดเองหรือก่อนสั่ง `video-editor`
+- `/video-tools` — คู่มือเครื่องมือวิดีโอ (Whisper, yt-dlp, Remotion, HyperFrames)
+- ถอดเสียงพูด: **Whisper** (`office/editor/transcribe.py`, ผลเป็นร่าง คำไทยผิดได้) · โหลดคลิป TikTok ของช่อง: **yt-dlp** (ห้ามเอาคลิปคนอื่นไปลง) · ลบพื้นหลัง/ไดคัตคน: **rembg** (`office/editor/cutout.py`)
+- วิดีโอ/กราฟิกเคลื่อนไหวด้วยโค้ด: **Remotion** และ **HyperFrames** ติดตั้งใน `office/motion/` (วิธีใช้: `/video-tools`) — ใช้ทำการ์ด/ไตเติล/สติกเกอร์เคลื่อนไหวให้ `video-editor` (ซับไทยยังต้องใช้ `burn_subs.py` ตามกติกาเดิม)
 - ถามเรื่องเครื่องมือ เช่น "ทำภาพแบบนี้ใช้อะไรดี" → เรียก `tool-advisor`
