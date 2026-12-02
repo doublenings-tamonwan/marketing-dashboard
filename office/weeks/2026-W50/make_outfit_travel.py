@@ -29,6 +29,7 @@ def main():
             # ยิ่งซูมออกยิ่งกลับเข้ากลางภาพ
             f = max(0.0, min(1.0, (s["z0"] - z) / max(1e-6, s["z0"] - 1))) if s["z0"] > s["z1"] else 0.0
             fx = cx + (im.width / 2 - cx) * f; fy = cy + (im.height / 2 - cy) * f
+            if "cx1" in s: fx = (s["cx"] + (s["cx1"] - s["cx"]) * e) * sc   # แพนซ้าย-ขวา (รูปแนวนอน)
             cw, ch = W / z, H / z
             x0 = min(max(fx - cw / 2, 0), im.width - cw); y0 = min(max(fy - ch / 2, 0), im.height - ch)
             fr = im.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.LANCZOS).convert("RGBA")
