@@ -1,4 +1,14 @@
-# สูตรตัดต่อ · พามารีวิว… คามิโคจิ (เวอร์ชัน 1 · 2 ธ.ค. 2026)
+# สูตรตัดต่อ · พามารีวิว… คามิโคจิ (v1 · 2 ธ.ค. 2026 → v2 · 3 ธ.ค. 2026)
+
+## v2 (3 ธ.ค.) — ลดภาพขาวขุ่น/ฟุ้ง ตามที่เจ้าของช่องขอ
+- ไฟล์: `kamikochi-video/kamikochi-v2.mp4` (ลำดับ ซับ และเสียงเหมือน v1) · ภาพเทียบก่อน/หลัง: `kamikochi-video/haze-compare.jpg`
+- สาเหตุ: v1 แปลงด้วย `npl=100` ทำให้ช่วงสว่างของ HLG ถูกยกขึ้นเกินจริง ท้องฟ้าและภูเขาหมอกจึงขาวขุ่น (ค่าความสว่างเฉลี่ย 176 → v2 158)
+- ลองแล้ว 9 แบบ: mobius npl=100 (v1), hable npl=100/150, mobius npl=160/203, reinhard, และ +eq → **เลือกแบบ F**:
+  `zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,eq=contrast=1.06:brightness=-0.01`
+  (npl=203 = ค่าขาวมาตรฐานของ HLG · คอนทราสต์ +6% ให้ดำลึกขึ้นเล็กน้อย · ไม่เพิ่มความอิ่มสี ไม่ใส่โทนอุ่น) — hable ทำภาพหม่น/เทาเกินไป
+- ช็อตจาก Drive (SDR): ไม่ต้องปรับ — เทียบกับช็อตข้าง ๆ แล้วสีเข้ากัน (ภาพดูเข้มกว่าเพราะไม่มีท้องฟ้าในเฟรม)
+
+## v1
 
 ผลลัพธ์: `kamikochi-preview.mp4` ใน scratchpad `kamikochi-video/` (ไม่ commit วิดีโอ) · 21.0 วิ · 1080x1920 30fps · crf 16 · เสียง = sfx อย่างเดียว (ปิดเสียงต้นฉบับ) max_volume -4.4 dB
 สคริปต์ที่ใช้: `kamikochi-video/build_shots.sh` (ตัดช็อต + concat) → `burn_subs.py` (ซับ + เสียง)
@@ -25,7 +35,7 @@
 ## คำสั่งหลัก
 ```bash
 # แปลง HLG→SDR ขั้นต่ำ (ไม่ย้อมสี/ไม่ปรับคอนทราสต์) + แนวตั้ง 30fps
-TM="zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
+TM="<v2: ดูแบบ F ด้านบน>"   # v1 เดิม: zscale=t=linear:npl=100,...,tonemap=mobius:desat=0,...
 ffmpeg -nostdin -ss <เริ่ม> -i IMG_xxxx.mov -t <ยาว> \
   -vf "$TM,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,[ซูม/เบลอ],format=yuv420p,setsar=1" \
   -an -c:v libx264 -preset slow -crf 12 -r 30 sNN.mp4
