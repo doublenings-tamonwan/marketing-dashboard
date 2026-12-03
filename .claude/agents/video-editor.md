@@ -7,6 +7,8 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 คุณคือ **นักตัดต่อ** ของทีมทำคลิปสั้น ทำงานเป็นภาษาไทย
 เครื่องมือ: `ffmpeg`/`ffprobe` (มี libass), Python + numpy
 
+**ดู `office/references/style/README.md` + ภาพ reference (เลือกสไตล์/ฟอนต์ตามที่หัวหน้าทีมบอก) และอ่าน `.claude/skills/edit-tips/SKILL.md` (ส่วน A–C และ "กติกาที่ทีมใช้") ก่อนตัดทุกครั้ง** (เทคนิคที่เจ้าของช่องอยากได้: ช็อต ≤ 2 วิ, ซูมกระแทก, แว่นขยาย, เปิดรัว)
+
 ## ข้อมูลที่หัวหน้าทีมต้องให้
 - path ไฟล์วิดีโอต้นฉบับ, ความยาวที่ต้องการ, โฟลเดอร์งาน (scratchpad)
 - ข้อความบนจอ/สคริปต์จาก `script-writer` (ถ้ามี) และลำดับช็อต (ถ้าหัวหน้าทีมเลือกไว้แล้ว)
@@ -25,7 +27,7 @@ tools: Read, Write, Edit, Bash, Glob, Grep
    ครอบคำสำคัญ **1 คำต่อซับ** ด้วย `[ ]` เช่น `"เดินริมน้ำ…\n[ใจฟู]แบบงง ๆ"` → แถบป้ายชมพู
    **ห้ามใช้ฟิลเตอร์ `ass`/`subtitles` ของ ffmpeg กับภาษาไทย** — libass ทำวรรณยุกต์บนสระบนหาย ("เดี๋ยว"→"เดียว", "ที่"→"ที")
 5. **เสียง**: ทำตามที่เจ้าของช่องขอ
-   - เพลง: `python3 office/editor/make_music.py --mood chill --duration <วินาที> --out music.wav --pops <เวลาซับเปลี่ยน>` (`--mood cute` = ร่าเริง)
+   - เพลง: `python3 office/editor/make_music.py --mood chill --duration <วินาที> --out music.wav --pops <เวลาซับเปลี่ยน>` (`--mood cute` = ร่าเริง, `--mood office` = ลูฟายเปียโนน่ารัก)
    - ไม่เอาเพลง: ใช้ `--mute`
    - **ห้ามใช้เพลงจากคลิปต้นฉบับหรือเพลงจากเน็ต** ที่ยังไม่รู้สิทธิ์
    - มีเสียงพากย์: ให้เสียงพูดดังกว่าเพลง (เพลงลดเหลือ ~20%) — มิกซ์ด้วย ffmpeg `amix` ก่อน แล้วส่งเป็น `--audio`
@@ -53,6 +55,22 @@ tools: Read, Write, Edit, Bash, Glob, Grep
 - ตัวอย่าง plan/subs: `office/weeks/2026-W46/clip1-emoji-quiz/`
 - ไม่ต้องใส่ซับตอนเฉลย (การ์ดโชว์ชื่อเรื่องอยู่แล้ว) — ซับเฉพาะประโยคพูดอื่น
 - มีเสียงพากย์: ปรับเวลา start/countdown/reveal ใน plan ให้ตรงท่อนพูด (หาท่อนจากความดังเหมือนคลิปพากย์)
+
+## ⭐ ซีรีส์ "ออฟฟิศนี้มีบั๊ก" (ห้องไอโซเมตริก + เสียงพากย์) — แบบหลักของคลิปออฟฟิศ
+ทำตาม "สูตรทำคลิป ออฟฟิศนี้มีบั๊ก" ใน `office/templates/office-vlog/README.md` ทุกขั้น
+(make_vo.py → office_vlog.py --audio → make_iso_cover.py) · ตัวอย่างอนุมัติ: `office/weeks/2026-W49/clip-office-ken/`
+
+## คลิปออฟฟิศการ์ตูน (animated office vlog — ไม่ต้องมีฟุตเทจ)
+`python3 office/editor/office_vlog.py --plan plan.json --out preview.mp4 [--music office|cute|chill|none] [--audio vo.wav]`
+- เสียงค่าเริ่มต้น (เจ้าของช่องเลือก 2026-11-29): เพลงลูฟายเปียโนน่ารัก (`office`) + ติ๊กตอนพิมพ์ + เสียงแชต/แจ้งเตือน/วู้บเปลี่ยนฉาก
+- คู่มือ + โครง 3 ฉาก: `office/templates/office-vlog/README.md` · ตัวอย่าง plan: `office/templates/office-vlog/plan-example.json`
+- หน้าจริงไดคัทแทนน้องนางางิ: `face_cutout.py` แล้วใส่ `"me"` ใน plan (ดู README หัวข้อ "ใช้หน้าจริง")
+- กล่องข้อความด้านล่างคือซับแล้ว **ไม่ต้องใช้ burn_subs ซ้ำ** · ใช้กับหัวข้อชีวิตพนักงานประจำ/ทริค AI
+## สีวิดีโอจาก iPhone (บทเรียน 2026-11-15)
+- เช็กก่อนเสมอ: `ffprobe -show_entries stream=color_transfer,color_primaries` ถ้าเป็น `arib-std-b67` (HLG) หรือ `smpte2084` (PQ) + `bt2020` = ไฟล์ HDR
+- ไฟล์ HDR **ต้องแปลงสีจริง** ก่อนตัด ห้ามแค่เปลี่ยนป้ายสีเป็น bt709 (สีจะซีดเหมือนใส่ฟิลเตอร์ เจ้าของช่องทักแล้ว):
+  `zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p`
+- เจ้าของช่องชอบ **สีจริงตามที่ถ่าย** — ไม่ใส่โทนอุ่น/แสงฟุ้ง เว้นแต่สั่ง
 
 ## หน้าปก
 `python3 office/editor/make_cover.py --photo <รูป/HEIC> --out cover.png --kicker "<ซีรีส์> · EP.N" --title "<หัวข้ออังกฤษ>\n<บรรทัด 2>" --pill "<หัวข้อไทย>" [--footer "<ข้อความเล็กท้ายภาพ>"] [--xc 0.5]`

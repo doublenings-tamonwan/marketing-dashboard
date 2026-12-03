@@ -1,0 +1,86 @@
+"""หน้าปกซีรีส์ "ออฟฟิศนี้มีบั๊ก" (ห้องไอโซเมตริก) 1080x1920
+
+    python3 office/editor/make_iso_cover.py --out cover.png --ep 1 \
+        --title '"ว่างไหม"' --title2 "ตอน 4 โมง 55" --pill "ทีม Dev ใช้ AI ช่วยแก้บั๊กทัน" \
+        [--room meeting|desk] [--time day|evening|night] [--bubble "[ว่างไหม]\nมาห้องประชุมหน่อย"] [--speaker boss]
+
+- แถบเข้มบนสุด "<ซีรีส์> · EP.N" → ชื่อตอน 2 บรรทัด (ดำ / ชมพู) → ห้อง + ทีม → แถบชมพูด้านล่าง
+- ตรวจครอป 3:4 กลางภาพ (y 240–1680) ที่กริดโปรไฟล์โชว์ — ทุกอย่างต้องอยู่ในกรอบนี้
+"""
+import argparse
+import os
+import sys
+
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import iso_room as ir  # noqa: E402
+import office_vlog as ov  # noqa: E402
+from character import draw_photo_me  # noqa: E402
+from team import draw_teammate  # noqa: E402
+
+ME = os.path.join(HERE, "..", "assets", "me", "smile.png")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--series", default="ออฟฟิศนี้มีบั๊ก")
+    ap.add_argument("--ep", required=True)
+    ap.add_argument("--title", required=True)
+    ap.add_argument("--title2", default="")
+    ap.add_argument("--pill", default="")
+    ap.add_argument("--room", default="meeting", choices=["meeting", "desk"])
+    ap.add_argument("--time", default="evening")
+    ap.add_argument("--bubble", default="")
+    ap.add_argument("--speaker", default="boss", help="boss|may|beam|me")
+    a = ap.parse_args()
+
+    team = ["boss", "may", "beam"]
+    bg, fg, sp = ir.build_room(a.room, a.time, n_cows=3, dev=True)
+    fr = bg.copy()
+    heads = {}
+
+    def feet(im, p, key, hop=0):
+        fr.alpha_composite(im, (int(p[0] - im.width / 2), int(p[1] - im.height + 18 + hop)))
+        heads[key] = (p[0], p[1] - im.height + 40 + hop)
+
+    me = draw_photo_me(Image.open(ME), pose="think" if a.room == "meeting" else "wave",
+                       height=400 if a.room == "meeting" else 550, outfit="office")
+    if a.room == "meeting":
+        row = sp["row"]
+        others = [row[0], row[2], row[3]]
+        for who, p in zip(team, others):
+            feet(draw_teammate(who, talk=(who == a.speaker), height=330), p, who, -10 if who == a.speaker else 0)
+        feet(me, row[1], "me")
+    else:
+        feet(me, sp["me"], "me")
+    fr.alpha_composite(fg)
+    if "glow" in sp:
+        fr.alpha_composite(sp["glow"])
+    if a.bubble and a.speaker in heads:
+        hx, hy = heads[a.speaker]
+        ir.place_bubble(fr, ir.bubble(a.bubble.replace("\\n", "\n"), mine=a.speaker == "me"), hx, hy - 10,
+                        mine=a.speaker == "me")
+    d = ImageDraw.Draw(fr)
+    tf, kf, sf = ov.F("Prompt-SemiBold.ttf", 104), ov.F("Prompt-SemiBold.ttf", 44), ov.F("Prompt-SemiBold.ttf", 50)
+    k = f"{a.series} · EP.{a.ep}"
+    kw = d.textlength(k, font=kf)
+    d.rounded_rectangle((540 - kw / 2 - 34, 262, 540 + kw / 2 + 34, 334), radius=36, fill=(52, 44, 58),
+                        outline=(255, 255, 255), width=5)
+    d.text((540, 298), k, font=kf, fill=(255, 255, 255), anchor="mm")
+    for txt, y, col in ((a.title, 405, (52, 44, 58)), (a.title2, 515, (232, 90, 150))):
+        if txt:
+            d.text((540, y), txt, font=tf, fill=col, anchor="mm", stroke_width=10, stroke_fill=(255, 255, 255))
+    if a.pill:
+        tw = d.textlength(a.pill, font=sf)
+        d.rounded_rectangle((540 - tw / 2 - 36, 1560, 540 + tw / 2 + 36, 1640), radius=40, fill=(255, 214, 231),
+                            outline=(70, 58, 66), width=4)
+        d.text((540, 1600), a.pill, font=sf, fill=(122, 14, 59), anchor="mm")
+    fr.convert("RGB").save(a.out)
+    print(f"เสร็จ: {a.out}")
+
+
+if __name__ == "__main__":
+    main()

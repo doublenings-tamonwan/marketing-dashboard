@@ -16,7 +16,8 @@ session หลักทำหน้าที่ **หัวหน้าทีม
 
 | ลำดับ | agent | หน้าที่ | ไฟล์ที่เขียน |
 |---|---|---|---|
-| 1 | `idea-scout` | นักหาไอเดีย | `01-ideas.md` |
+| 0 | `creative-planner` | ครีเอทีฟ: วางแผนว่าช่องควรลงคลิปอะไรต่อ ลำดับ/วัน/รูปแบบ | `office/creative/content-plan.md` + `00-creative-brief.md` |
+| 1 | `idea-scout` | นักหาไอเดีย (ตามบรีฟของครีเอทีฟ) | `01-ideas.md` |
 | 2 | `script-writer` | นักเขียนสคริปต์ | `02-scripts.md` |
 | 3 | `fact-checker` | ผู้ตรวจข้อเท็จจริง | `03-factcheck.md` |
 | 4 | `visual-director` | ผู้กำกับภาพ | `04-shots.md` |
@@ -44,6 +45,14 @@ session หลักทำหน้าที่ **หัวหน้าทีม
 - `/tiktok-stats` — อ่านสถิติหลังบ้าน TikTok Studio (ไฟล์ CSV/XLSX จากคอม หรือภาพแคปจากแอป) → `stats-tracker` + `performance-analyst` → สรุปสั้น + ปรับเวลาโพสต์
 - ตอบแฟ้มตรวจในแชทได้เลย เช่น "คลิป 1 ✅ คลิป 2 แก้ฮุกให้ตลกขึ้น" → หัวหน้าทีมส่งกลับไปให้ลูกทีมที่เกี่ยวข้องแก้ แล้วอัปเดตแฟ้ม
 - ส่งภาพหน้าโปรไฟล์/สถิติคลิป หรือถาม "ยอดเป็นยังไง" → เรียก `stats-tracker` (ส่ง path ภาพ + ตัวเลขที่ถอดได้) อัปเดต `office/stats/tracker.md` และรายงานความคืบหน้าเป้า 1,000
-- ส่งภาพสถิติในแชท → หัวหน้าทีมถอดตัวเลขลง `office/stats/<ปี>-W<เลขสัปดาห์>.md` แล้วส่งให้ `performance-analyst`
+- ส่งภาพสถิติในแชท → หัวหน้าทีมเก็บภาพไว้ใน `office/stats/screenshots/` ถอดตัวเลขลง `office/stats/weekly/<ปี>-W<เลขสัปดาห์>.md` แล้วส่งให้ `performance-analyst`
+- ส่งไฟล์ export จาก TikTok Studio (.zip/.xlsx) → รัน `python3 office/stats/import_export.py <ไฟล์>` (เก็บต้นฉบับลง `raw/` รวมตัวเลขลง `data/*.csv`) แล้วเรียก `stats-tracker` — โครงสร้างแฟ้มสถิติดูที่ `office/stats/README.md`
 - แนบไฟล์คลิปแล้วขอให้ตัดต่อ → `script-writer` เขียนข้อความบนจอ แล้ว `video-editor` ตัดต่อ จากนั้นหัวหน้าทีมดูเฟรมเช็กเอง แล้วส่งไฟล์ตัวอย่างให้ตรวจ (ไม่ commit ไฟล์วิดีโอ) — ซับไทยต้องใช้ `office/editor/burn_subs.py` เท่านั้น
+- "ทำ ออฟฟิศนี้มีบั๊ก EP.N" → ทำตามสูตรใน `office/templates/office-vlog/README.md` (บท → ตรวจ → เสียงพากย์ให้ฟังก่อน → รวมคลิป → ปก/แคปชัน)
+- ถาม "ควรลงคลิปอะไรต่อ" หรือขอแผนคอนเทนต์ → เรียก `creative-planner` อัปเดต `office/creative/content-plan.md`
+- `/genz-vlog` — วางโครงตัดต่อคลิป vlog สไตล์ Gen Z (ฮุก 3 วิ, jump cut, B-roll, ซูมกระแทก, SFX, ซับ, วนลูป) เป็นตารางไทม์ไลน์ + คิวตัดต่อส่งต่อ `video-editor`/AI/CapCut
+- `/edit-tips` — คู่มือเทคนิคการตัดคลิป (เปิดรัว ช็อต ≤ 2 วิ ซูมกระแทก แว่นขยาย ทริค CapCut) ใช้ตอนตัดเองหรือก่อนสั่ง `video-editor`
+- `/video-tools` — คู่มือเครื่องมือวิดีโอ (Whisper, yt-dlp, Remotion, HyperFrames)
+- ถอดเสียงพูด: **Whisper** (`office/editor/transcribe.py`, ผลเป็นร่าง คำไทยผิดได้) · โหลดคลิป TikTok ของช่อง: **yt-dlp** (ห้ามเอาคลิปคนอื่นไปลง) · ลบพื้นหลัง/ไดคัตคน: **rembg** (`office/editor/cutout.py`)
+- วิดีโอ/กราฟิกเคลื่อนไหวด้วยโค้ด: **Remotion** และ **HyperFrames** ติดตั้งใน `office/motion/` (วิธีใช้: `/video-tools`) — ใช้ทำการ์ด/ไตเติล/สติกเกอร์เคลื่อนไหวให้ `video-editor` (ซับไทยยังต้องใช้ `burn_subs.py` ตามกติกาเดิม)
 - ถามเรื่องเครื่องมือ เช่น "ทำภาพแบบนี้ใช้อะไรดี" → เรียก `tool-advisor`
