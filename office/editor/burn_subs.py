@@ -174,6 +174,7 @@ def main():
     ap.add_argument("--font", help="ค่าเริ่มต้น: clean=Prompt-Medium.ttf, cute=Itim-Regular.ttf")
     ap.add_argument("--pill", help="สีแถบป้ายคำสำคัญ 'พื้น,ตัวอักษร' เช่น FF6363,FFFFFF (ค่าเริ่มต้นชมพู FFD6E7,7A0E3B)")
     ap.add_argument("--size", type=int, help="ค่าเริ่มต้น: clean=74, cute=96")
+    ap.add_argument("--crf", type=int, default=21, help="คุณภาพไฟล์ส่งออก (ต่ำ = คมกว่า) ค่าเริ่มต้น 21; งาน Gen Z vlog ใช้ ≤ 16")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--audio", help="ไฟล์เสียงที่จะใส่แทนเสียงเดิม")
     g.add_argument("--mute", action="store_true", help="ใส่แทร็กเสียงเงียบ")
@@ -229,7 +230,7 @@ def main():
     else:
         amap = "0:a?"
     cmd += ["-filter_complex", ";".join(chain), "-map", f"[{last}]", "-map", amap,
-            "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", a.out]
     subprocess.run(cmd, check=True)
 
