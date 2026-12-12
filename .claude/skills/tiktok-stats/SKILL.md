@@ -35,10 +35,10 @@ tiktok.com → ล็อกอิน → รูปโปรไฟล์ → **Ti
 
 ## 1. เก็บและถอดข้อมูล
 - สัปดาห์ของข้อมูล: `date +%G-W%V` (หรือสัปดาห์ที่ไฟล์ครอบคลุม)
-- ไฟล์ CSV/XLSX: คัดลอกไปที่ `office/stats/raw/<วันที่>/` แล้วเปิดด้วย Python (`pandas`/`openpyxl`, ใช้ `python3 -I`) — ดูชื่อคอลัมน์ก่อน ห้ามสมมติรูปแบบ
+- ไฟล์ CSV/XLSX: ใช้ `python3 office/stats/import_export.py <ไฟล์>` (เก็บต้นฉบับใน `raw/tiktok-studio/` + รวมลง `data/*.csv`) — ถ้าสคริปต์อ่านไม่ได้ ค่อยเปิดด้วย Python (`pandas`/`openpyxl`, ใช้ `python3 -I`) — ดูชื่อคอลัมน์ก่อน ห้ามสมมติรูปแบบ
 - ภาพแคป: เปิดดูทุกภาพด้วย Read แล้วถอดตัวเลข (ไม่ต้อง commit ภาพ)
 - จับคู่คลิปใน TikTok กับคลิปของทีม (ดู `office/posting-schedule.md` และ `office/weeks/*/`) จากวันโพสต์/หัวข้อ/ปก
-- เขียน/ต่อท้าย `office/stats/<ปี>-W<สัปดาห์>.md`:
+- เขียน/ต่อท้าย `office/stats/weekly/<ปี>-W<สัปดาห์>.md`:
 
 ```
 # สถิติ TikTok Studio — <ช่วงวันที่> (ที่มา: ไฟล์ export / ภาพแคป <วันที่ส่ง>)

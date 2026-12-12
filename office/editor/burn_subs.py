@@ -8,6 +8,7 @@
         [--audio music.wav | --mute] [--style clean|cute]
 
 subs.json: [{"start": 0.0, "end": 2.0, "text": "บรรทัดแรก\nบรรทัดที่สอง"}, ...]
+  ใส่ "rise": false / "fade_in": 0 / "fade_out": 0 = ไม่ลอย/ไม่จางเข้า-ออก (ทำซับ 2 จังหวะ: ประโยคก่อน แล้วคำสำคัญเด้งตาม)
   ใส่ "y": 460 = วางซับที่ระดับนั้นเอง (เช่น หลบหน้าคน) · ใส่ "pos": "top" และ "size": 120 ได้ สำหรับหัวข้อตัวใหญ่ด้านบนจอ (ซ้อนพร้อมซับล่างได้)
 
 สไตล์ประจำช่อง (--style clean, ค่าเริ่มต้น ตั้งแต่ 2026-11-08):
@@ -165,6 +166,7 @@ def _hex(h):
 
 
 def main():
+    global PILL_BG, PILL_FG
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", required=True)
     ap.add_argument("--subs", required=True)
@@ -174,14 +176,19 @@ def main():
     ap.add_argument("--font", help="ค่าเริ่มต้น: clean=Prompt-Medium.ttf, cute=Itim-Regular.ttf")
     ap.add_argument("--pill", help="สีแถบป้ายคำสำคัญ 'พื้น,ตัวอักษร' เช่น FF6363,FFFFFF (ค่าเริ่มต้นชมพู FFD6E7,7A0E3B)")
     ap.add_argument("--size", type=int, help="ค่าเริ่มต้น: clean=74, cute=96")
-    ap.add_argument("--crf", type=int, default=21, help="คุณภาพไฟล์ส่งออก (ต่ำ = คมกว่า) ค่าเริ่มต้น 21; งาน Gen Z vlog ใช้ ≤ 16")
+    ap.add_argument("--crf", type=int, default=21, help="คุณภาพวิดีโอ (ต่ำ = ชัดขึ้น) ค่าเริ่มต้น 21 · ฟุตเทจจริงใช้ 16")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--audio", help="ไฟล์เสียงที่จะใส่แทนเสียงเดิม")
     g.add_argument("--mute", action="store_true", help="ใส่แทร็กเสียงเงียบ")
+    ap.add_argument("--pill-bg", help="สีพื้นแถบป้ายคำสำคัญ (hex) ค่าเริ่มต้น #FFD6E7 ชมพู")
+    ap.add_argument("--pill-fg", help="สีตัวหนังสือในแถบป้าย (hex) ค่าเริ่มต้น #7A0E3B")
     a = ap.parse_args()
-    if a.pill:
-        global PILL_BG, PILL_FG
+    if a.pill:  # --pill "bg,fg"
         PILL_BG, PILL_FG = (_hex(c) for c in a.pill.split(","))
+    if a.pill_bg:
+        PILL_BG = _hex(a.pill_bg)
+    if a.pill_fg:
+        PILL_FG = _hex(a.pill_fg)
 
     clean = a.style == "clean"
     scrap = a.style == "scrapbook"
@@ -203,11 +210,10 @@ def main():
         dur = s["end"] - s["start"]
         cmd += ["-loop", "1", "-t", f"{dur:.3f}", "-i", png]
         st = s["start"]
-        chain.append(
-            f"[{i + 1}:v]format=rgba,fade=in:st=0:d=0.15:alpha=1,"
-            f"fade=out:st={max(0, dur - 0.1):.3f}:d=0.1:alpha=1,"
-            f"setpts=PTS+{st:.3f}/TB[t{i}]"
-        )
+        fi, fo = float(s.get("fade_in", 0.15)), float(s.get("fade_out", 0.1))
+        fades = (f"fade=in:st=0:d={fi}:alpha=1," if fi > 0 else "") + \
+                (f"fade=out:st={max(0, dur - fo):.3f}:d={fo}:alpha=1," if fo > 0 else "")
+        chain.append(f"[{i + 1}:v]format=rgba,{fades}setpts=PTS+{st:.3f}/TB[t{i}]")
         if "y" in s:  # กำหนดตำแหน่งบนเองได้ (px จากขอบบน)
             base_y = int(s["y"])
         elif scrap and s.get("pos") == "mid":
@@ -215,6 +221,8 @@ def main():
         else:
             base_y = TOP if s.get("pos") == "top" else H - a.bottom - th
         y = f"{base_y}+max(0\\,(0.18-(t-{st:.3f}))*160)"  # ลอยขึ้นตอนเข้า
+        if s.get("rise") is False:  # ไม่ลอย (ใช้กับซับท่อนต่อที่ต้องอยู่ตำแหน่งเดิม)
+            y = str(base_y)
         chain.append(
             f"[{last}][t{i}]overlay=x=(W-w)/2:y='{y}':eof_action=pass:eval=frame[v{i}]"
         )

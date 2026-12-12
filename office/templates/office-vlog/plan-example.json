@@ -1,0 +1,39 @@
+{
+  "title": "ตัวอย่าง: เช้าวันจันทร์ + ใช้ AI สรุปประชุม",
+  "duration": 21.0,
+  "scenes": [
+    {"start": 0.0, "end": 6.5, "bg": "desk", "monitor": "mail", "time": "day", "pose": "stand", "face": "smile",
+     "cards": [
+       {"type": "counter", "at": 0.4, "pos": "tl", "label": "อีเมลใหม่", "from": 0, "value": 47},
+       {"type": "chat", "at": 2.6, "pos": "tr", "app": "Team Chat", "from": "หัวหน้า", "text": "ประชุมด่วน\n9 โมงนะ"}
+     ],
+     "dialog": [
+       {"at": 0.2, "until": 2.6, "name": "นางางิ", "note": "(คิดในใจ)", "text": "เพิ่งนั่งลง\nยังไม่ทันจิบ[กาแฟ]เลย"},
+       {"at": 2.7, "name": "นางางิ", "text": "ประชุมอีกแล้ว[เหรอ]..."}
+     ]},
+    {"start": 6.5, "end": 13.0, "bg": "meeting", "flash": true, "pose": "think", "face": "think",
+     "coworkers": [
+       {"id": "boss", "hair": "short", "shirt": "#6C8EF5", "glasses": true},
+       {"id": "pim", "hair": "long", "shirt": "#F59BB8", "hair_col": "#7A4B3A"},
+       {"id": "ton", "hair": "spiky", "shirt": "#8FD19E"}
+     ],
+     "cards": [
+       {"type": "doc", "at": 0.5, "pos": "tc", "title": "วาระประชุม", "items": ["สรุปยอดเดือนนี้", "แผนไตรมาสหน้า", "เรื่องอื่น ๆ (อีก 1 ชม.)"]}
+     ],
+     "dialog": [
+       {"at": 0.3, "until": 3.2, "name": "หัวหน้า", "speaker": "boss", "color": "#6C8EF5", "text": "ใครจดสรุปประชุม\nวันนี้ได้บ้าง"},
+       {"at": 3.3, "name": "นางางิ", "note": "(ยิ้มรับ)", "text": "ได้ค่ะ เดี๋ยวให้[AI]ช่วย"}
+     ]},
+    {"start": 13.0, "end": 21.0, "bg": "screen", "monitor": "ai", "flash": true,
+     "cards": [
+       {"type": "sticky", "at": 0.6, "pos": "tl", "text": "อัดเสียง\nประชุม"},
+       {"type": "sticky", "at": 1.6, "x": 540, "y": 330, "text": "ให้ AI\nถอดความ", "color": "#FFBED2", "tilt": 3},
+       {"type": "sticky", "at": 2.6, "pos": "tr", "text": "สั่ง: สรุป\n5 ข้อ", "color": "#B4E1FF", "tilt": -3},
+       {"type": "notif", "at": 5.0, "x": 540, "y": 1000, "text": "สรุปเสร็จใน 2 นาที"}
+     ],
+     "dialog": [
+       {"at": 0.4, "until": 5.0, "name": "นางางิ", "text": "3 ขั้นตอนนี้\nช่วยชีวิตไว้[ทุกวันจันทร์]"},
+       {"at": 5.1, "name": "นางางิ", "text": "ใครอยากได้คำสั่ง\nพิมพ์ \"สรุป\" ในเมนต์นะ"}
+     ]}
+  ]
+}

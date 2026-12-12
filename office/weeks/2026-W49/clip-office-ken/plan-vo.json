@@ -1,0 +1,292 @@
+{
+ "title": "บั๊กด่วน 16:55 วันศุกร์",
+ "style": "iso",
+ "duration": 44.47,
+ "me": {
+  "photo": "/home/user/marketing-dashboard/office/assets/me/smile.png",
+  "faces": {
+   "happy": "/home/user/marketing-dashboard/office/assets/me/happy.png",
+   "laugh": "/home/user/marketing-dashboard/office/assets/me/laugh.png"
+  },
+  "outfit": "office"
+ },
+ "scenes": [
+  {
+   "start": 0.0,
+   "end": 8.16,
+   "bg": "desk",
+   "time": "evening",
+   "monitor": "error",
+   "pose": "cheer",
+   "face": "happy",
+   "cards": [
+    {
+     "type": "notif",
+     "at": 0.1,
+     "text": "16:55 ศุกร์ · อีก 5 นาทีเลิกงาน",
+     "x": 540,
+     "y": 200
+    },
+    {
+     "type": "chat",
+     "at": 1.0,
+     "x": 820,
+     "y": 640,
+     "app": "แชตทีม",
+     "from": "หัวหน้าเคน",
+     "text": "ด่วน\nBug #482 บนระบบจริง"
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.2,
+     "until": 3.5,
+     "speaker": "me",
+     "name": "ฉัน",
+     "note": "(คิดในใจ)",
+     "text": "อีก 5 นาที\nได้[กลับบ้าน]แล้ว",
+     "say": "อีกห้านาที… ได้กลับบ้านแล้ว!",
+     "emo": "happy",
+     "cps": 9.46
+    },
+    {
+     "at": 3.65,
+     "until": 7.91,
+     "speaker": "me",
+     "name": "ฉัน",
+     "note": "(คิดในใจ)",
+     "text": "บั๊กบน production\nเย็นวันศุกร์\nนี่มัน[ฝันร้าย]",
+     "say": "บั๊กบนโปรดักชั่น… เย็นวันศุกร์… นี่มันฝันร้าย!",
+     "emo": "worried",
+     "cps": 10.99
+    }
+   ]
+  },
+  {
+   "start": 8.16,
+   "end": 21.86,
+   "bg": "meeting",
+   "time": "evening",
+   "flash": true,
+   "pose": "think",
+   "face": "smile",
+   "coworkers": [
+    {
+     "id": "boss",
+     "preset": "boss"
+    },
+    {
+     "id": "may",
+     "preset": "may"
+    },
+    {
+     "id": "beam",
+     "preset": "beam"
+    }
+   ],
+   "cards": [
+    {
+     "type": "counter",
+     "at": 0.6,
+     "label": "ลูกค้าแจ้งปัญหา",
+     "from": 0,
+     "value": 27,
+     "x": 540,
+     "y": 230
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.3,
+     "until": 3.97,
+     "speaker": "boss",
+     "name": "หัวหน้าเคน",
+     "color": "#3B4A6B",
+     "text": "Bug #482\nแก้ก่อน[กลับบ้าน]\nห้ามเลื่อน",
+     "say": "บั๊กสี่แปดสอง แก้ก่อนกลับบ้าน ห้ามเลื่อน!",
+     "emo": "angry",
+     "cps": 11.39
+    },
+    {
+     "at": 4.12,
+     "until": 6.69,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "แต่บนเครื่องฉัน\n[รันได้]นะ…",
+     "say": "แต่บนเครื่องฉัน… รันได้นะ…",
+     "emo": "tired",
+     "cps": 13.13
+    },
+    {
+     "at": 6.84,
+     "until": 10.04,
+     "speaker": "beam",
+     "name": "พี่บีม",
+     "color": "#3A3A3A",
+     "text": "ตายแล้วแม่\nใคร[deploy]วันศุกร์\nเนี่ยแก",
+     "say": "ตายแล้วแม่! ใครดีพลอยวันศุกร์เนี่ยแก!",
+     "emo": "sassy",
+     "cps": 14.34
+    },
+    {
+     "at": 10.19,
+     "until": 13.28,
+     "speaker": "may",
+     "name": "น้องเมย์",
+     "color": "#A98BE0",
+     "text": "พี่ลองให้[AI]\nช่วยหาสาเหตุสิคะ",
+     "say": "พี่ลองให้เอไอ ช่วยหาสาเหตุสิคะ!",
+     "emo": "happy",
+     "cps": 11.46
+    }
+   ]
+  },
+  {
+   "start": 21.86,
+   "end": 37.93,
+   "bg": "screen",
+   "time": "evening",
+   "monitor": "code",
+   "flash": true,
+   "pose": "point",
+   "face": "smile",
+   "cards": [
+    {
+     "type": "sticky",
+     "at": 0.6,
+     "text": "1. ก๊อป error log\nลบรหัสผ่าน/คีย์\nข้อมูลลูกค้าออก",
+     "tilt": -4,
+     "x": 195,
+     "y": 320
+    },
+    {
+     "type": "sticky",
+     "at": 1.6,
+     "text": "2. ให้ AI อธิบาย\nสาเหตุ + จุดที่\nน่าจะพัง",
+     "color": "#FFBED2",
+     "tilt": 3,
+     "x": 540,
+     "y": 300
+    },
+    {
+     "type": "sticky",
+     "at": 2.6,
+     "text": "3. สั่งเขียนเทสต์\nให้บั๊กเกิดซ้ำก่อน\nแล้วค่อยแก้",
+     "color": "#B4E1FF",
+     "tilt": -3,
+     "x": 885,
+     "y": 320
+    },
+    {
+     "type": "notif",
+     "at": 4.5,
+     "x": 540,
+     "y": 980,
+     "text": "17:52 · เทสต์ผ่าน Bug #482 ปิดแล้ว"
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.3,
+     "until": 5.66,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "ทำแค่[3 ขั้น]\nแต่ห้ามแปะของลับ\nเช็กกฎบริษัทก่อน",
+     "say": "ทำแค่สามขั้น! แต่ห้ามแปะของลับนะ เช็กกฎบริษัทก่อน",
+     "emo": "excited",
+     "cps": 8.48
+    },
+    {
+     "at": 5.81,
+     "until": 10.94,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "AI ก็[พลาด]ได้\nอ่านโค้ด รันเทสต์\nก่อน merge เสมอ",
+     "say": "แต่เอไอก็พลาดได้นะ… อ่านโค้ด รันเทสต์ ก่อนเมิร์จเสมอ",
+     "emo": "calm",
+     "cps": 10.26
+    },
+    {
+     "at": 11.09,
+     "until": 15.82,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "อยากได้คำสั่งนี้\nพิมพ์[บั๊ก]ในเมนต์\nเดี๋ยวส่งให้",
+     "say": "อยากได้คำสั่งนี้ พิมพ์คำว่า บั๊ก ในเมนต์ เดี๋ยวส่งให้นะ!",
+     "emo": "happy",
+     "cps": 9.03
+    }
+   ],
+   "fx": [
+    {
+     "type": "confetti",
+     "at": 4.5
+    }
+   ]
+  },
+  {
+   "start": 37.93,
+   "end": 44.47,
+   "bg": "desk",
+   "time": "night",
+   "monitor": "code",
+   "flash": true,
+   "pose": "cheer",
+   "face": "laugh",
+   "cards": [
+    {
+     "type": "chat",
+     "at": 0.2,
+     "app": "แชตทีม",
+     "from": "หัวหน้าเคน",
+     "text": "อืม ใช้ได้",
+     "x": 820,
+     "y": 230,
+     "until": 3.94
+    },
+    {
+     "type": "sticky",
+     "at": 1.0,
+     "text": "พิมพ์ \"บั๊ก\"\nรับคำสั่งในเมนต์",
+     "tilt": -4,
+     "x": 260,
+     "y": 250,
+     "until": 3.94
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.4,
+     "until": 3.94,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "18:10 ปิดคอม\nได้[กลับบ้าน]แล้ว",
+     "say": "หกโมงสิบ ปิดคอม… ได้กลับบ้านแล้ว!",
+     "emo": "happy",
+     "cps": 9.85
+    }
+   ],
+   "fx": [
+    {
+     "type": "cheers",
+     "at": 3.94,
+     "x": 560,
+     "y": 470
+    },
+    {
+     "type": "confetti",
+     "at": 4.34
+    }
+   ],
+   "team_pop": {
+    "at": 3.39,
+    "who": [
+     "may",
+     "beam",
+     "boss"
+    ]
+   }
+  }
+ ],
+ "dev": true
+}
