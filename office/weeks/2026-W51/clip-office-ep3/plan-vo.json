@@ -1,7 +1,7 @@
 {
  "title": "ออฟฟิศนี้มีบั๊ก EP.3 จับฉลากได้ของตัวเองคืน",
  "style": "iso",
- "duration": 34.99,
+ "duration": 33.97,
  "me": {
   "photo": "/home/user/marketing-dashboard/office/assets/me/smile.png",
   "faces": {
@@ -13,7 +13,7 @@
  "scenes": [
   {
    "start": 0.0,
-   "end": 4.84,
+   "end": 3.91,
    "bg": "meeting",
    "time": "day",
    "pose": "think",
@@ -44,19 +44,20 @@
    "dialog": [
     {
      "at": 0.2,
-     "until": 4.59,
+     "until": 3.66,
      "speaker": "me",
      "name": "ฉัน",
      "text": "[เดี๋ยวนะ]\nนี่มันแก้ว\nที่ฉันซื้อเอง",
      "say": "เดี๋ยวนะ… นี่มันแก้ว ที่ฉันซื้อมาเองนี่!",
      "emo": "dramatic",
-     "cps": 7.05
+     "wav": "voice/me-1.wav",
+     "cps": 9.73
     }
    ]
   },
   {
-   "start": 4.84,
-   "end": 13.71,
+   "start": 3.91,
+   "end": 13.28,
    "bg": "desk",
    "time": "day",
    "monitor": "code",
@@ -93,30 +94,32 @@
    "dialog": [
     {
      "at": 0.5,
-     "until": 4.17,
+     "until": 5.02,
      "speaker": "me",
      "name": "ฉัน",
      "note": "(คิดในใจ)",
-     "text": "หัวหน้าทัก[ว่างไหม]\nเรื่องนี้ฉันว่างมาก",
+     "text": "หัวหน้าทัก[ว่างไหม]\nเรื่องนี้ว่างมาก",
      "say": "หัวหน้าทักว่า ว่างไหม… เรื่องนี้ ว่างมาก!",
      "emo": "excited",
-     "cps": 10.98
+     "wav": "voice/me-2.wav",
+     "cps": 7.71
     },
     {
-     "at": 4.38,
-     "until": 8.62,
+     "at": 5.23,
+     "until": 9.12,
      "speaker": "me",
      "name": "ฉัน",
      "text": "เลือกอยู่[2 ชั่วโมง]\nห่อเอง ผูกโบว์เอง",
      "say": "เลือกอยู่สองชั่วโมง… ห่อเอง ผูกโบว์เองด้วย!",
      "emo": "happy",
-     "cps": 9.39
+     "wav": "voice/me-3.wav",
+     "cps": 10.54
     }
    ]
   },
   {
-   "start": 13.71,
-   "end": 27.29,
+   "start": 13.28,
+   "end": 26.26,
    "bg": "meeting",
    "time": "day",
    "flash": true,
@@ -181,20 +184,21 @@
     },
     {
      "at": 9.48,
-     "until": 13.24,
+     "until": 12.64,
      "speaker": "me",
      "name": "ฉัน",
      "note": "(ยิ้มฝืน)",
      "text": "ของฉันเองค่ะ\n[ขอบคุณค่า]",
      "say": "ของฉันเองค่ะ… ขอบคุณค่า",
      "emo": "tired",
-     "cps": 7.09
+     "wav": "voice/me-4.wav",
+     "cps": 9.04
     }
    ]
   },
   {
-   "start": 27.29,
-   "end": 34.99,
+   "start": 26.26,
+   "end": 33.97,
    "bg": "desk",
    "time": "day",
    "monitor": "code",
@@ -210,7 +214,7 @@
      "text": "ได้กิ๊บดาวชมพู\nอืม ใช้ได้",
      "x": 820,
      "y": 230,
-     "until": 4.9
+     "until": 4.91
     },
     {
      "type": "sticky",
@@ -219,35 +223,36 @@
      "tilt": -4,
      "x": 260,
      "y": 250,
-     "until": 4.9
+     "until": 4.91
     }
    ],
    "dialog": [
     {
      "at": 0.4,
-     "until": 4.9,
+     "until": 4.91,
      "speaker": "me",
      "name": "ฉัน",
-     "text": "ปีที่แล้วเธอได้\nอะไร[แปลกสุด]\nเมนต์มาเลย",
+     "text": "แล้วปีที่แล้วเธอได้\nอะไร[แปลกสุด]\nเมนต์มาบอกเลย",
      "say": "แล้วปีที่แล้ว เธอได้อะไรแปลกสุด? เมนต์มาเลย!",
      "emo": "happy",
-     "cps": 9.62
+     "wav": "voice/me-5.wav",
+     "cps": 11.46
     }
    ],
    "fx": [
     {
      "type": "cheers",
-     "at": 4.9,
+     "at": 4.91,
      "x": 560,
      "y": 470
     },
     {
      "type": "confetti",
-     "at": 5.3
+     "at": 5.31
     }
    ],
    "team_pop": {
-    "at": 4.35,
+    "at": 4.36,
     "who": [
      "may",
      "beam",

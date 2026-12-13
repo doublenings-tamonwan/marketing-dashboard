@@ -297,7 +297,11 @@ def main():
             use_clone = (spk == "me" and a.me_ref) or spk in F5_VOICES
             key = hashlib.md5(f"{spk}|{text}|{use_clone}|{a.me_speed}|{VOICES.get(spk) or (F5_VOICES[spk]["semitones"] if spk in F5_VOICES and spk != "may" else None)}|{emo}|{a.me_refs}|v2|{a.takes}|{a.plain}".encode()).hexdigest()[:10]
             cpath = os.path.join(cache, f"s{si + 1}-{di + 1}-{spk}-{key}.wav") if cache else None
-            if cpath and os.path.exists(cpath):
+            if dg.get("wav"):  # เสียงจริงที่เจ้าของช่องอัดเอง (path นับจากโฟลเดอร์ของ plan) — ใช้ตรง ๆ ไม่โคลน
+                wp = dg["wav"] if os.path.isabs(dg["wav"]) else os.path.join(os.path.dirname(os.path.abspath(a.plan)), dg["wav"])
+                audio = trim(read_wav(wp), 0.006)
+                audio = audio * (0.7 / max(1e-6, float(np.abs(audio).max())))
+            elif cpath and os.path.exists(cpath):
                 audio = read_wav(cpath)
             else:
                 if use_clone:
