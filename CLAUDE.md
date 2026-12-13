@@ -52,6 +52,7 @@ session หลักทำหน้าที่ **หัวหน้าทีม
 - "ทำ ออฟฟิศนี้มีบั๊ก EP.N" → ทำตามสูตรใน `office/templates/office-vlog/README.md` (บท → ตรวจ → เสียงพากย์ให้ฟังก่อน → รวมคลิป → ปก/แคปชัน)
 - ถาม "ควรลงคลิปอะไรต่อ" หรือขอแผนคอนเทนต์ → เรียก `creative-planner` อัปเดต `office/creative/content-plan.md`
 - `/genz-vlog` — วางโครงตัดต่อคลิป vlog สไตล์ Gen Z (ฮุก 3 วิ, jump cut, B-roll, ซูมกระแทก, SFX, ซับ, วนลูป) เป็นตารางไทม์ไลน์ + คิวตัดต่อส่งต่อ `video-editor`/AI/CapCut
+- `/sfx-guide` — คลังเสียงเอฟเฟกต์ 15 เสียง (น่ารัก/ตลก/ตื่นเต้น) ชื่อค้นใน CapCut + ใช้ตอนไหน + เสียงที่ทีมทำแทนด้วย sfx.py
 - `/edit-tips` — คู่มือเทคนิคการตัดคลิป (เปิดรัว ช็อต ≤ 2 วิ ซูมกระแทก แว่นขยาย ทริค CapCut) ใช้ตอนตัดเองหรือก่อนสั่ง `video-editor`
 - `/video-tools` — คู่มือเครื่องมือวิดีโอ (Whisper, yt-dlp, Remotion, HyperFrames)
 - ถอดเสียงพูด: **Whisper** (`office/editor/transcribe.py`, ผลเป็นร่าง คำไทยผิดได้) · โหลดคลิป TikTok ของช่อง: **yt-dlp** (ห้ามเอาคลิปคนอื่นไปลง) · ลบพื้นหลัง/ไดคัตคน: **rembg** (`office/editor/cutout.py`)
