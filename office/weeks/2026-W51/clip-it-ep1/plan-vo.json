@@ -1,7 +1,7 @@
 {
  "title": "ไอทีไม่ได้มีแค่ Dev EP.1 แอป 1 ตัว ใช้กี่ตำแหน่ง?",
  "style": "iso",
- "duration": 35.66,
+ "duration": 36.16,
  "me": {
   "photo": "/home/user/marketing-dashboard/office/assets/me/smile.png",
   "faces": {
@@ -132,7 +132,7 @@
   },
   {
    "start": 16.11,
-   "end": 23.74,
+   "end": 24.24,
    "bg": "meeting",
    "time": "day",
    "flash": true,
@@ -172,19 +172,19 @@
    "dialog": [
     {
      "at": 0.3,
-     "until": 4.09,
+     "until": 4.59,
      "speaker": "pm",
      "name": "พี่แพม (PM)",
      "color": "#CE3446",
      "note": "ผู้จัดการโปรเจกต์",
-     "text": "ลูกค้าถาม ให้\n[นักพัฒนา]คนเดียวทำ\nไม่ได้เหรอ",
-     "say": "ลูกค้าถามว่า… ให้เดฟคนเดียวทำ ไม่ได้เหรอ?",
+     "text": "ลูกค้าถาม ให้\n[Developer]คนเดียว\nทำไม่ได้เหรอ",
+     "say": "ลูกค้าถามว่า… ให้ดีเวลลอปเปอร์คนเดียวทำ ไม่ได้เหรอ?",
      "emo": "worried",
-     "cps": 12.88
+     "cps": 11.88
     },
     {
-     "at": 4.36,
-     "until": 7.32,
+     "at": 4.86,
+     "until": 7.82,
      "speaker": "me",
      "name": "ฉัน (Dev)",
      "note": "นักพัฒนา",
@@ -196,8 +196,8 @@
    ]
   },
   {
-   "start": 23.74,
-   "end": 29.26,
+   "start": 24.24,
+   "end": 29.76,
    "bg": "screen",
    "time": "day",
    "monitor": "code",
@@ -246,8 +246,8 @@
    ]
   },
   {
-   "start": 29.26,
-   "end": 35.66,
+   "start": 29.76,
+   "end": 36.16,
    "bg": "desk",
    "time": "day",
    "monitor": "code",
