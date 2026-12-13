@@ -1,0 +1,260 @@
+{
+ "title": "ออฟฟิศนี้มีบั๊ก EP.3 จับฉลากได้ของตัวเองคืน",
+ "style": "iso",
+ "duration": 34.99,
+ "me": {
+  "photo": "/home/user/marketing-dashboard/office/assets/me/smile.png",
+  "faces": {
+   "happy": "/home/user/marketing-dashboard/office/assets/me/happy.png",
+   "laugh": "/home/user/marketing-dashboard/office/assets/me/laugh.png"
+  },
+  "outfit": "office"
+ },
+ "scenes": [
+  {
+   "start": 0.0,
+   "end": 4.84,
+   "bg": "meeting",
+   "time": "day",
+   "pose": "think",
+   "face": "smile",
+   "coworkers": [
+    {
+     "id": "boss",
+     "preset": "boss"
+    },
+    {
+     "id": "may",
+     "preset": "may"
+    },
+    {
+     "id": "beam",
+     "preset": "beam"
+    }
+   ],
+   "cards": [
+    {
+     "type": "notif",
+     "at": 0.1,
+     "text": "จับฉลากปีใหม่ · งบ 300",
+     "x": 540,
+     "y": 230
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.2,
+     "until": 4.59,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "[เดี๋ยวนะ]\nนี่มันแก้ว\nที่ฉันซื้อเอง",
+     "say": "เดี๋ยวนะ… นี่มันแก้ว ที่ฉันซื้อมาเองนี่!",
+     "emo": "dramatic",
+     "cps": 7.05
+    }
+   ]
+  },
+  {
+   "start": 4.84,
+   "end": 13.71,
+   "bg": "desk",
+   "time": "day",
+   "monitor": "code",
+   "flash": true,
+   "pose": "point",
+   "face": "happy",
+   "cards": [
+    {
+     "type": "notif",
+     "at": 0.1,
+     "text": "ย้อนไป 3 วันก่อน",
+     "x": 540,
+     "y": 200
+    },
+    {
+     "type": "chat",
+     "at": 0.3,
+     "x": 820,
+     "y": 640,
+     "app": "แชตทีม",
+     "from": "หัวหน้าเคน",
+     "text": "ว่างไหม\nของจับฉลาก งบ 300 นะ",
+     "until": 3.9
+    },
+    {
+     "type": "sticky",
+     "at": 4.0,
+     "text": "แก้วมัคชมพู\nไม่มีแบรนด์\n290 บาท",
+     "tilt": -4,
+     "x": 260,
+     "y": 250
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.5,
+     "until": 4.17,
+     "speaker": "me",
+     "name": "ฉัน",
+     "note": "(คิดในใจ)",
+     "text": "หัวหน้าทัก[ว่างไหม]\nเรื่องนี้ฉันว่างมาก",
+     "say": "หัวหน้าทักว่า ว่างไหม… เรื่องนี้ ว่างมาก!",
+     "emo": "excited",
+     "cps": 10.98
+    },
+    {
+     "at": 4.38,
+     "until": 8.62,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "เลือกอยู่[2 ชั่วโมง]\nห่อเอง ผูกโบว์เอง",
+     "say": "เลือกอยู่สองชั่วโมง… ห่อเอง ผูกโบว์เองด้วย!",
+     "emo": "happy",
+     "cps": 9.39
+    }
+   ]
+  },
+  {
+   "start": 13.71,
+   "end": 27.29,
+   "bg": "meeting",
+   "time": "day",
+   "flash": true,
+   "pose": "stand",
+   "face": "smile",
+   "coworkers": [
+    {
+     "id": "boss",
+     "preset": "boss"
+    },
+    {
+     "id": "may",
+     "preset": "may"
+    },
+    {
+     "id": "beam",
+     "preset": "beam"
+    }
+   ],
+   "cards": [
+    {
+     "type": "notif",
+     "at": 0.2,
+     "text": "วันจับฉลาก · 4 คน 4 กล่อง",
+     "x": 540,
+     "y": 230
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.3,
+     "until": 2.91,
+     "speaker": "boss",
+     "name": "หัวหน้าเคน",
+     "color": "#3B4A6B",
+     "text": "จับฉลากแล้ว\n[แกะ]พร้อมกัน",
+     "say": "จับเสร็จแล้ว แกะพร้อมกัน!",
+     "emo": "calm",
+     "cps": 12.82
+    },
+    {
+     "at": 3.18,
+     "until": 6.85,
+     "speaker": "beam",
+     "name": "พี่บีม",
+     "color": "#3A3A3A",
+     "text": "ตายแล้วแม่\nได้[แพลนเนอร์]ปีหน้า\nงานเยอะชัวร์",
+     "say": "ตายแล้วแม่! ได้แพลนเนอร์ปีหน้า… งานเยอะชัวร์แก!",
+     "emo": "sassy",
+     "cps": 13.84
+    },
+    {
+     "at": 7.06,
+     "until": 9.33,
+     "speaker": "may",
+     "name": "น้องเมย์",
+     "color": "#A98BE0",
+     "text": "พี่จับได้\nของ[ใคร]คะ",
+     "say": "พี่จับได้ของใครคะ?",
+     "emo": "cute",
+     "cps": 11.94
+    },
+    {
+     "at": 9.48,
+     "until": 13.24,
+     "speaker": "me",
+     "name": "ฉัน",
+     "note": "(ยิ้มฝืน)",
+     "text": "ของฉันเองค่ะ\n[ขอบคุณค่า]",
+     "say": "ของฉันเองค่ะ… ขอบคุณค่า",
+     "emo": "tired",
+     "cps": 7.09
+    }
+   ]
+  },
+  {
+   "start": 27.29,
+   "end": 34.99,
+   "bg": "desk",
+   "time": "day",
+   "monitor": "code",
+   "flash": true,
+   "pose": "cheer",
+   "face": "laugh",
+   "cards": [
+    {
+     "type": "chat",
+     "at": 0.2,
+     "app": "แชตทีม",
+     "from": "หัวหน้าเคน",
+     "text": "ได้กิ๊บดาวชมพู\nอืม ใช้ได้",
+     "x": 820,
+     "y": 230,
+     "until": 4.9
+    },
+    {
+     "type": "sticky",
+     "at": 1.0,
+     "text": "ได้อะไรแปลกสุด?\nเมนต์มา",
+     "tilt": -4,
+     "x": 260,
+     "y": 250,
+     "until": 4.9
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.4,
+     "until": 4.9,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "ปีที่แล้วเธอได้\nอะไร[แปลกสุด]\nเมนต์มาเลย",
+     "say": "แล้วปีที่แล้ว เธอได้อะไรแปลกสุด? เมนต์มาเลย!",
+     "emo": "happy",
+     "cps": 9.62
+    }
+   ],
+   "fx": [
+    {
+     "type": "cheers",
+     "at": 4.9,
+     "x": 560,
+     "y": 470
+    },
+    {
+     "type": "confetti",
+     "at": 5.3
+    }
+   ],
+   "team_pop": {
+    "at": 4.35,
+    "who": [
+     "may",
+     "beam",
+     "boss"
+    ]
+   }
+  }
+ ],
+ "dev": true
+}
