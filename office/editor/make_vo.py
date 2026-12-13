@@ -41,10 +41,19 @@ F5_VOICES = {
     "may": {"repo_file": "sample/ref_audio.wav",
             "text": "ฉันเดินทางไปเที่ยวที่จังหวัดเชียงใหม่ในช่วงฤดูหนาวเพื่อสัมผัสอากาศเย็นสบาย",
             "semitones": 2.0, "speed": 1.0},
+    # ซีรีส์ "ไอทีไม่ได้มีแค่ Dev" (13 ธ.ค. 2026): เสียงตัวอย่างเดียวกัน ปรับคีย์/ความเร็วให้ต่างจากเมย์
+    "pm": {"repo_file": "sample/ref_audio.wav",  # พี่แพม: ต่ำกว่า เร็วกว่า (มั่นใจ คุมเวลา)
+           "text": "ฉันเดินทางไปเที่ยวที่จังหวัดเชียงใหม่ในช่วงฤดูหนาวเพื่อสัมผัสอากาศเย็นสบาย",
+           "semitones": 0.5, "speed": 1.06},
+    "ba": {"repo_file": "sample/ref_audio.wav",  # น้องบัว: สูงกว่า (สาวช่างสงสัย)
+           "text": "ฉันเดินทางไปเที่ยวที่จังหวัดเชียงใหม่ในช่วงฤดูหนาวเพื่อสัมผัสอากาศเย็นสบาย",
+           "semitones": 3.5, "speed": 1.0},
 }
 VOICES = {  # edge-tts
     "boss": ("th-TH-NiwatNeural", "-8%", "-14Hz"),
     "beam": ("th-TH-NiwatNeural", "+6%", "+32Hz"),
+    "po": ("th-TH-NiwatNeural", "+2%", "+6Hz"),    # พี่โอ (PO) เสียงกลาง ๆ สุภาพ
+    "sa": ("th-TH-NiwatNeural", "-4%", "-24Hz"),   # พี่ซัน (SA) ทุ้ม ช้า ใจเย็น
     "me": ("th-TH-PremwadeeNeural", "+0%", "+0Hz"),
 }
 # อารมณ์ต่อประโยค ("emo" ใน dialog) → ปรับเสียงให้ขึ้นลงตามเรื่อง
@@ -286,7 +295,7 @@ def main():
             text = dg.get("say") or plain(dg["text"])
             emo = dg.get("emo", "calm")
             use_clone = (spk == "me" and a.me_ref) or spk in F5_VOICES
-            key = hashlib.md5(f"{spk}|{text}|{use_clone}|{a.me_speed}|{VOICES.get(spk)}|{emo}|{a.me_refs}|v2|{a.takes}|{a.plain}".encode()).hexdigest()[:10]
+            key = hashlib.md5(f"{spk}|{text}|{use_clone}|{a.me_speed}|{VOICES.get(spk) or (F5_VOICES[spk]["semitones"] if spk in F5_VOICES and spk != "may" else None)}|{emo}|{a.me_refs}|v2|{a.takes}|{a.plain}".encode()).hexdigest()[:10]
             cpath = os.path.join(cache, f"s{si + 1}-{di + 1}-{spk}-{key}.wav") if cache else None
             if cpath and os.path.exists(cpath):
                 audio = read_wav(cpath)
@@ -296,7 +305,8 @@ def main():
                         clone = Clone(a.me_ref, a.me_ref_text)
                     if spk in F5_VOICES:
                         fv = F5_VOICES[spk]
-                        sp_, st_ = MAY_EMO.get(emo, (fv["speed"], fv["semitones"]))
+                        sp_, st_ = MAY_EMO.get(emo, (1.0, 2.0))
+                        sp_, st_ = sp_ * fv["speed"], st_ - 2.0 + fv["semitones"]  # อิงเมย์ แล้วเลื่อนคีย์ตามตัวละคร
                         x_, sc_ = clone.best(text, takes=a.takes, speed=sp_, ref=f5_ref(fv), ref_text=fv["text"])
                         audio = pitch_shift(x_, st_)
                     elif refs:
