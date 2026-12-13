@@ -59,6 +59,14 @@ VOICES = {  # edge-tts
 # อารมณ์ต่อประโยค ("emo" ใน dialog) → ปรับเสียงให้ขึ้นลงตามเรื่อง
 # เจ้าของช่อง (โคลน): เลือกเสียงต้นแบบตามอารมณ์จาก --me-refs + ความเร็ว + คีย์
 ME_EMO = {  # emo: (ref ที่ใช้, speed, semitones)
+    # 13 ธ.ค. 2026 เจ้าของช่องเลือกแบบ B = ต้นแบบจากเสียงที่อัดเอง (real-*) + ขอให้มีอารมณ์ สูง/ต่ำ/ตื่นเต้น/ดีใจ
+    "calm": ("real-warm", 0.97, 0), "happy": ("real-warm", 1.03, 0.6), "excited": ("real-drama", 1.08, 1.0),
+    "surprised": ("real-drama", 1.05, 1.3), "dramatic": ("real-drama", 0.98, 0.5), "proud": ("real-warm", 1.0, 0.4),
+    "high": ("real-warm", 1.02, 1.5), "low": ("real-tired", 0.92, -1.2), "cute": ("real-warm", 1.02, 1.1),
+    "sassy": ("real-tired", 1.02, 0.3), "tired": ("real-tired", 0.9, -0.9), "worried": ("real-tired", 0.94, -0.5),
+    "angry": ("real-drama", 1.0, -0.6),
+}
+ME_EMO_OLD = {  # ชุดเดิม (แบบ A: ต้นแบบจากคลิปรีวิวร้านปลาดิบ) เก็บไว้เผื่อเทียบ
     "calm": ("calm", 0.9, 0), "happy": ("happy", 0.95, 0.2), "excited": ("excited", 1.0, 0.4),
     "tired": ("calm", 0.8, -1.2), "worried": ("calm", 0.85, -0.6), "angry": ("excited", 0.95, -0.5),
     "sassy": ("happy", 1.0, 0.5), "dramatic": ("excited", 0.92, 0.3), "cute": ("cute", 0.95, 0.5),
@@ -67,9 +75,11 @@ ME_EMO = {  # emo: (ref ที่ใช้, speed, semitones)
 EDGE_EMO = {
     "calm": (0, 0), "happy": (4, 6), "excited": (10, 12), "tired": (-12, -8), "worried": (-4, -4),
     "angry": (-6, -10), "sassy": (6, 8), "dramatic": (-6, 14), "cute": (4, 10),
+    "surprised": (8, 16), "proud": (2, 6), "high": (4, 18), "low": (-8, -14),
 }
 MAY_EMO = {"calm": (1.0, 2.0), "happy": (1.0, 2.5), "excited": (1.08, 3.0), "tired": (0.85, 1.0),
-           "worried": (0.9, 1.5), "angry": (1.0, 1.5), "sassy": (1.05, 2.5), "dramatic": (0.92, 2.5), "cute": (1.0, 3.0)}
+           "worried": (0.9, 1.5), "angry": (1.0, 1.5), "sassy": (1.05, 2.5), "dramatic": (0.92, 2.5), "cute": (1.0, 3.0),
+           "surprised": (1.06, 3.3), "proud": (1.0, 2.4), "high": (1.02, 3.5), "low": (0.9, 0.8)}
 HOLD = 0.55  # ค้างฟองหลังพูดจบ
 GAP = 0.15   # เว้นก่อนฟองถัดไป
 
@@ -295,7 +305,7 @@ def main():
             text = dg.get("say") or plain(dg["text"])
             emo = dg.get("emo", "calm")
             use_clone = (spk == "me" and a.me_ref) or spk in F5_VOICES
-            key = hashlib.md5(f"{spk}|{text}|{use_clone}|{a.me_speed}|{VOICES.get(spk) or (F5_VOICES[spk]["semitones"] if spk in F5_VOICES and spk != "may" else None)}|{emo}|{a.me_refs}|v2|{a.takes}|{a.plain}".encode()).hexdigest()[:10]
+            key = hashlib.md5(f"{spk}|{text}|{use_clone}|{a.me_speed}|{VOICES.get(spk) or (F5_VOICES[spk]["semitones"] if spk in F5_VOICES and spk != "may" else None)}|{emo}|{dg.get("speed")}|{dg.get("pitch")}|{a.me_refs}|v3|{a.takes}|{a.plain}".encode()).hexdigest()[:10]
             cpath = os.path.join(cache, f"s{si + 1}-{di + 1}-{spk}-{key}.wav") if cache else None
             if dg.get("wav"):  # เสียงจริงที่เจ้าของช่องอัดเอง (path นับจากโฟลเดอร์ของ plan) — ใช้ตรง ๆ ไม่โคลน
                 wp = dg["wav"] if os.path.isabs(dg["wav"]) else os.path.join(os.path.dirname(os.path.abspath(a.plan)), dg["wav"])
@@ -315,6 +325,8 @@ def main():
                         audio = pitch_shift(x_, st_)
                     elif refs:
                         rk, sp_, st_ = ME_EMO.get(emo, ME_EMO["calm"])
+                        sp_ *= float(dg.get("speed", 1.0))      # ปรับต่อบรรทัดได้: "speed": 1.1
+                        st_ += float(dg.get("pitch", 0))        # "pitch": +1 = สูงขึ้น 1 คีย์ / -1 = ต่ำลง
                         r_ = refs.get(rk) or refs["calm"]
                         x_, sc_ = clone.best(text, takes=a.takes, speed=sp_, ref=r_["wav"], ref_text=r_["text"])
                         audio = pitch_shift(x_, st_)
