@@ -1,0 +1,290 @@
+{
+ "title": "ไอทีไม่ได้มีแค่ Dev EP.1 แอป 1 ตัว ใช้กี่ตำแหน่ง?",
+ "style": "iso",
+ "duration": 29.5,
+ "me": {
+  "photo": "/home/user/marketing-dashboard/office/assets/me/smile.png",
+  "faces": {
+   "happy": "/home/user/marketing-dashboard/office/assets/me/happy.png",
+   "laugh": "/home/user/marketing-dashboard/office/assets/me/laugh.png"
+  },
+  "outfit": "office"
+ },
+ "scenes": [
+  {
+   "start": 0.0,
+   "end": 3.4,
+   "bg": "desk",
+   "time": "day",
+   "monitor": "mail",
+   "pose": "think",
+   "face": "smile",
+   "cards": [
+    {
+     "type": "chat",
+     "at": 0.5,
+     "x": 540,
+     "y": 225,
+     "app": "แชตทีม",
+     "from": "ลูกค้า",
+     "text": "อยากได้แอปสั่งข้าว\nในออฟฟิศค่ะ",
+     "until": 3.2
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.2,
+     "until": 3.2,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "แอป 1 ตัว\nใช้[กี่ตำแหน่ง]กันแน่",
+     "say": "แอปหนึ่งตัว… ใช้คนกี่ตำแหน่งกันแน่?",
+     "emo": "surprised"
+    }
+   ]
+  },
+  {
+   "start": 3.4,
+   "end": 13.9,
+   "bg": "meeting",
+   "time": "day",
+   "flash": true,
+   "pose": "think",
+   "face": "smile",
+   "coworkers": [
+    {
+     "id": "po",
+     "preset": "po"
+    },
+    {
+     "id": "ba",
+     "preset": "ba"
+    },
+    {
+     "id": "sa",
+     "preset": "sa"
+    }
+   ],
+   "cards": [
+    {
+     "type": "notif",
+     "at": 0.2,
+     "until": 3.4,
+     "text": "PO พี่โอ · เจ้าของผลิตภัณฑ์",
+     "x": 540,
+     "y": 230
+    },
+    {
+     "type": "notif",
+     "at": 3.4,
+     "until": 6.6,
+     "text": "BA น้องบัว · นักวิเคราะห์ธุรกิจ",
+     "x": 540,
+     "y": 230
+    },
+    {
+     "type": "notif",
+     "at": 6.6,
+     "text": "SA พี่ซัน · นักวิเคราะห์ระบบ",
+     "x": 540,
+     "y": 230
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.3,
+     "until": 3.4,
+     "speaker": "po",
+     "name": "พี่โอ (PO)",
+     "color": "#C98A1E",
+     "note": "เจ้าของผลิตภัณฑ์",
+     "text": "ทำ[สั่งข้าว]ก่อน\nจ่ายเงินไว้รอบหน้า",
+     "say": "ทำสั่งข้าวก่อนนะ… ระบบจ่ายเงินไว้รอบหน้า",
+     "emo": "proud"
+    },
+    {
+     "at": 3.5,
+     "until": 6.6,
+     "speaker": "ba",
+     "name": "น้องบัว (BA)",
+     "color": "#3FA58A",
+     "note": "นักวิเคราะห์ธุรกิจ",
+     "text": "สั่งได้ถึง[กี่โมง]คะ\nแล้วถ้ายกเลิกล่ะ",
+     "say": "สั่งได้ถึงกี่โมงคะ? แล้วถ้ายกเลิกล่ะคะ?",
+     "emo": "cute"
+    },
+    {
+     "at": 6.7,
+     "until": 10.2,
+     "speaker": "sa",
+     "name": "พี่ซัน (SA)",
+     "color": "#3C64AA",
+     "note": "นักวิเคราะห์ระบบ",
+     "text": "ต้องมีระบบรับ\nออร์เดอร์ส่ง[เข้าครัว]\nเดี๋ยววาดให้ดู",
+     "say": "งั้นต้องมีระบบรับออร์เดอร์ ส่งเข้าครัว… เดี๋ยววาดให้ดู",
+     "emo": "calm"
+    }
+   ]
+  },
+  {
+   "start": 13.9,
+   "end": 20.7,
+   "bg": "meeting",
+   "time": "day",
+   "flash": true,
+   "pose": "stand",
+   "face": "smile",
+   "coworkers": [
+    {
+     "id": "pm",
+     "preset": "pm"
+    },
+    {
+     "id": "po",
+     "preset": "po"
+    },
+    {
+     "id": "ba",
+     "preset": "ba"
+    }
+   ],
+   "cards": [
+    {
+     "type": "notif",
+     "at": 0.2,
+     "until": 3.5,
+     "text": "PM พี่แพม · ผู้จัดการโปรเจกต์",
+     "x": 540,
+     "y": 230
+    },
+    {
+     "type": "notif",
+     "at": 3.5,
+     "text": "ทีมนี้: 8 สัปดาห์ · 5 ตำแหน่ง",
+     "x": 540,
+     "y": 230
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.3,
+     "until": 3.5,
+     "speaker": "pm",
+     "name": "พี่แพม (PM)",
+     "color": "#CE3446",
+     "note": "ผู้จัดการโปรเจกต์",
+     "text": "ลูกค้าถาม ให้\n[Developer]คนเดียว\nทำไม่ได้เหรอ",
+     "say": "ลูกค้าถามว่า… ให้ดีเวลลอปเปอร์คนเดียวทำ ไม่ได้เหรอ?",
+     "emo": "worried"
+    },
+    {
+     "at": 3.6,
+     "until": 6.6,
+     "speaker": "me",
+     "name": "ฉัน (Dev)",
+     "note": "นักพัฒนา",
+     "text": "ทำได้ค่ะ แต่…\nเสร็จ[ปีหน้า]นะคะ",
+     "say": "ทำได้ค่ะ แต่… เสร็จปีหน้านะคะ",
+     "emo": "sassy"
+    }
+   ]
+  },
+  {
+   "start": 20.7,
+   "end": 25.3,
+   "bg": "screen",
+   "time": "day",
+   "monitor": "code",
+   "flash": true,
+   "pose": "point",
+   "face": "smile",
+   "cards": [
+    {
+     "type": "sticky",
+     "at": 0.4,
+     "text": "1. ทำอะไร?\nPO เลือกลำดับ\nBA ถามให้ชัด",
+     "tilt": -4,
+     "x": 195,
+     "y": 320
+    },
+    {
+     "type": "sticky",
+     "at": 1.2,
+     "text": "2. ทำยังไง?\nSA ออกแบบระบบ\nDev ลงมือเขียน",
+     "color": "#FFBED2",
+     "tilt": 3,
+     "x": 540,
+     "y": 300
+    },
+    {
+     "type": "sticky",
+     "at": 2.0,
+     "text": "3. เสร็จเมื่อไหร่?\nPM ดูเวลา\nคน งบ ความเสี่ยง",
+     "color": "#B4E1FF",
+     "tilt": -3,
+     "x": 885,
+     "y": 320
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.3,
+     "until": 4.3,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "สรุปคือ[3 คำถาม]\nแต่ละที่แบ่งงาน\nไม่เหมือนกันนะ",
+     "say": "สรุปคือสามคำถามนี้… แต่ละบริษัทแบ่งงานไม่เหมือนกันนะ",
+     "emo": "calm"
+    }
+   ]
+  },
+  {
+   "start": 25.3,
+   "end": 29.5,
+   "bg": "desk",
+   "time": "day",
+   "monitor": "code",
+   "flash": true,
+   "pose": "cheer",
+   "face": "laugh",
+   "cards": [
+    {
+     "type": "sticky",
+     "at": 0.8,
+     "text": "ทำตำแหน่งไหน?\nพิมพ์มาคำเดียว",
+     "tilt": -4,
+     "x": 260,
+     "y": 250,
+     "until": 3.6
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.3,
+     "until": 3.6,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "แล้วเธอทำ\n[ตำแหน่งไหน]อยู่\nพิมพ์มาคำเดียว",
+     "say": "แล้วเธอทำตำแหน่งไหนอยู่? พิมพ์มาคำเดียวเลย!",
+     "emo": "excited",
+     "pitch": 0.5
+    }
+   ],
+   "fx": [
+    {
+     "type": "confetti",
+     "at": 4.0
+    }
+   ],
+   "team_pop": {
+    "at": 3.05,
+    "who": [
+     "po",
+     "ba",
+     "pm"
+    ]
+   }
+  }
+ ],
+ "dev": true
+}

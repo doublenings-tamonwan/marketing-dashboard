@@ -35,6 +35,7 @@ plan.json (แบบหน้าตรงเดิม):
   "until" = เวลาหายไป (ไม่ใส่ = อยู่จนจบฉาก) · เวลา at/until นับจากต้นฉาก
 - dialog: ใส่ \n ตัดบรรทัดเอง (ไม่เกิน 3 บรรทัด ~22 ตัวอักษร) · [คำ] = ไฮไลต์ชมพู 1 คำ · "type": false = ไม่พิมพ์ทีละตัว
   ห้ามใส่อีโมจิ (ฟอนต์ไทยไม่มี)
+- ฉากเดี่ยวเพื่อนร่วมงาน: bg desk + "solo": "po" (ตัวละครจาก team.py ยืนแทนนางางิที่โต๊ะ) · dialog "speaker": "po"
 - "flash": true ที่ฉาก = แฟลชขาวตอนเปลี่ยนฉาก · "zoom": false = ปิดการซูมช้า ๆ
 """
 import argparse
@@ -675,7 +676,12 @@ def iso_frame(sc, si, t, tl, cast, built, cache, cps):
 
     bob = math.sin(t * 2.4) * 5
     me_talk = typing and speaker == "me"
-    if kind == "desk":
+    if kind == "desk" and sc.get("solo"):  # ฉากเดี่ยวของเพื่อนร่วมงาน (เช่น "solo": "po") ทำงานที่โต๊ะตัวเอง
+        sid = sc["solo"]
+        on = typing and speaker == sid
+        img = cast.cow({"id": sid, "preset": sid}, mouth_open and on, 470)
+        put(img, sp["me"], sid, bob + (-abs(math.sin(t * 9)) * 12 if on else 0))
+    elif kind == "desk":
         face = "talk" if (mouth_open and me_talk) else sc.get("face", "smile")
         img = cast.nagaji(sc.get("pose", "stand"), face, 550, "office")
         img, dy = talk_wiggle(img, t, me_talk and cast.me and not cast.has_face("talk"))
