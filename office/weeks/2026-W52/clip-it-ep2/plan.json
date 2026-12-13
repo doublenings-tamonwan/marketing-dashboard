@@ -1,0 +1,229 @@
+{
+ "title": "ไอทีไม่ได้มีแค่ Dev EP.2 PO กับ PM ต่างกันยังไง?",
+ "style": "iso",
+ "duration": 29.8,
+ "me": {
+  "photo": "/home/user/marketing-dashboard/office/assets/me/smile.png",
+  "faces": {
+   "happy": "/home/user/marketing-dashboard/office/assets/me/happy.png",
+   "laugh": "/home/user/marketing-dashboard/office/assets/me/laugh.png"
+  },
+  "outfit": "office"
+ },
+ "scenes": [
+  {
+   "start": 0.0,
+   "end": 3.2,
+   "bg": "desk",
+   "time": "day",
+   "monitor": "chart",
+   "pose": "think",
+   "face": "smile",
+   "cards": [
+    {
+     "type": "notif",
+     "at": 0.1,
+     "text": "นัดประชุม: พี่โอ (PO) + พี่แพม (PM)",
+     "x": 540,
+     "y": 200
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.2,
+     "until": 2.9,
+     "speaker": "me",
+     "name": "ฉัน",
+     "note": "เจ้าของผลิตภัณฑ์ vs ผู้จัดการโปรเจกต์",
+     "text": "PO กับ PM\nต่างกัน[ยังไง]",
+     "say": "พีโอ กับ พีเอ็ม… ต่างกันยังไง?",
+     "emo": "excited"
+    }
+   ]
+  },
+  {
+   "start": 3.2,
+   "end": 20.8,
+   "bg": "meeting",
+   "time": "day",
+   "flash": true,
+   "pose": "think",
+   "face": "smile",
+   "coworkers": [
+    {
+     "id": "po",
+     "preset": "po"
+    },
+    {
+     "id": "pm",
+     "preset": "pm"
+    },
+    {
+     "id": "may",
+     "preset": "may"
+    }
+   ],
+   "cards": [
+    {
+     "type": "notif",
+     "at": 0.1,
+     "text": "คำขอใหม่: เมนูของหวานในแอปสั่งข้าว",
+     "x": 540,
+     "y": 230
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.3,
+     "until": 3.4,
+     "speaker": "po",
+     "name": "พี่โอ (PO)",
+     "color": "#C98A1E",
+     "note": "เจ้าของผลิตภัณฑ์",
+     "text": "เพิ่ม[ของหวาน]\nอันนี้สำคัญที่สุด",
+     "say": "เพิ่มเมนูของหวาน… อันนี้สำคัญที่สุด!",
+     "emo": "excited"
+    },
+    {
+     "at": 3.5,
+     "until": 7.1,
+     "speaker": "pm",
+     "name": "พี่แพม (PM)",
+     "color": "#CE3446",
+     "note": "ผู้จัดการโปรเจกต์",
+     "text": "เมื่อวานคูปองก็\n[สำคัญที่สุด]\nแล้วจะทันไหมคะ",
+     "say": "เมื่อวานคูปองก็สำคัญที่สุด… แล้วจะทันไหมคะ?",
+     "emo": "sassy"
+    },
+    {
+     "at": 7.2,
+     "until": 10.5,
+     "speaker": "po",
+     "name": "พี่โอ (PO)",
+     "color": "#C98A1E",
+     "note": "เจ้าของผลิตภัณฑ์",
+     "text": "งั้นคูปอง[ไว้ทีหลัง]\nของหวานคนรอเยอะกว่า",
+     "say": "งั้นคูปองไว้ทีหลัง… ของหวานคนรอเยอะกว่า",
+     "emo": "calm"
+    },
+    {
+     "at": 10.6,
+     "until": 14.0,
+     "speaker": "pm",
+     "name": "พี่แพม (PM)",
+     "color": "#CE3446",
+     "note": "ผู้จัดการโปรเจกต์",
+     "text": "โอเค เลื่อน[คูปอง]\nไปสัปดาห์หน้า\nเดี๋ยวแจ้งลูกค้าเอง",
+     "say": "โอเค เลื่อนคูปองไปสัปดาห์หน้า… เดี๋ยวแจ้งลูกค้าเอง",
+     "emo": "calm"
+    },
+    {
+     "at": 14.1,
+     "until": 17.1,
+     "speaker": "me",
+     "name": "ฉัน (Dev)",
+     "note": "(คิดในใจ)",
+     "text": "นึกว่า P\nย่อมาจาก[ปวดหัว]",
+     "say": "นึกว่าพี… ย่อมาจาก ปวดหัว",
+     "emo": "tired"
+    }
+   ]
+  },
+  {
+   "start": 20.8,
+   "end": 25.4,
+   "bg": "screen",
+   "time": "day",
+   "monitor": "code",
+   "flash": true,
+   "pose": "point",
+   "face": "smile",
+   "cards": [
+    {
+     "type": "sticky",
+     "at": 0.4,
+     "text": "PO เจ้าของผลิตภัณฑ์\nทำอะไรก่อน\nให้คุ้มค่าสุด",
+     "tilt": -4,
+     "x": 230,
+     "y": 300
+    },
+    {
+     "type": "sticky",
+     "at": 1.2,
+     "text": "PM ผู้จัดการโปรเจกต์\nทันไหม คนพอไหม\nงบ ความเสี่ยง",
+     "color": "#FFBED2",
+     "tilt": 3,
+     "x": 540,
+     "y": 420
+    },
+    {
+     "type": "sticky",
+     "at": 2.0,
+     "text": "ต้องคุยกันบ่อย ๆ\nบางที่คนเดียว\nทำทั้งสองอย่าง",
+     "color": "#B4E1FF",
+     "tilt": -3,
+     "x": 850,
+     "y": 300
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.3,
+     "until": 4.3,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "PO ดู[คุณค่า] ลำดับงาน\nPM ดูเวลา คน งบ\nต้องคุยกันบ่อย ๆ",
+     "say": "พีโอดูว่าอะไรคุ้มค่า พีเอ็มดูเวลา คน งบ… ต้องคุยกันบ่อย ๆ นะ",
+     "emo": "calm"
+    }
+   ]
+  },
+  {
+   "start": 25.4,
+   "end": 29.8,
+   "bg": "desk",
+   "time": "day",
+   "monitor": "code",
+   "flash": true,
+   "pose": "cheer",
+   "face": "laugh",
+   "cards": [
+    {
+     "type": "sticky",
+     "at": 0.8,
+     "text": "เคยสับสนไหม?\nใช่ / ไม่",
+     "tilt": -4,
+     "x": 260,
+     "y": 250,
+     "until": 3.8
+    }
+   ],
+   "dialog": [
+    {
+     "at": 0.3,
+     "until": 3.8,
+     "speaker": "me",
+     "name": "ฉัน",
+     "text": "เคย[สับสน]\nสองตำแหน่งนี้ไหม\nตอบ ใช่ หรือ ไม่",
+     "say": "เธอเคยสับสนสองตำแหน่งนี้ไหม? ตอบมาคำเดียว ใช่ หรือ ไม่!",
+     "emo": "happy"
+    }
+   ],
+   "fx": [
+    {
+     "type": "confetti",
+     "at": 4.2
+    }
+   ],
+   "team_pop": {
+    "at": 3.25,
+    "who": [
+     "po",
+     "pm",
+     "may"
+    ]
+   }
+  }
+ ],
+ "dev": true
+}

@@ -34,10 +34,11 @@ def main():
     ap.add_argument("--room", default="meeting", choices=["meeting", "desk"])
     ap.add_argument("--time", default="evening")
     ap.add_argument("--bubble", default="")
-    ap.add_argument("--speaker", default="boss", help="boss|may|beam|me")
+    ap.add_argument("--speaker", default="boss", help="boss|may|beam|po|pm|ba|sa|me")
+    ap.add_argument("--team", default="boss,may,beam", help="ทีมในห้องประชุม 3 คน เช่น po,pm,ba")
     a = ap.parse_args()
 
-    team = ["boss", "may", "beam"]
+    team = a.team.split(",")[:3]
     bg, fg, sp = ir.build_room(a.room, a.time, n_cows=3, dev=True)
     fr = bg.copy()
     heads = {}
