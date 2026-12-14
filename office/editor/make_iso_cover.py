@@ -38,10 +38,11 @@ def main():
     ap.add_argument("--look", default="iso", choices=["iso", "itroom"], help="itroom = ห้องทีมไอทีหน้าตรง (ซีรีส์ ไอทีไม่ได้มีแค่ Dev)")
     ap.add_argument("--theme", default="sky")
     ap.add_argument("--accent", default="team")
-    ap.add_argument("--team", default="boss,may,beam", help="ทีมในห้องประชุม 3 คน เช่น po,pm,ba")
+    ap.add_argument("--team", default="boss,may,beam", help="ทีมในห้องประชุม 3–4 คน เช่น po,pm,ba (4 คนได้เฉพาะ --look itroom)")
+    ap.add_argument("--tags", default="", help="ป้ายตำแหน่งใต้แต่ละคน เรียงซ้าย→ขวา คั่นด้วย , เช่น BA,PO,Developer,SA,PM")
     a = ap.parse_args()
 
-    team = a.team.split(",")[:3]
+    team = a.team.split(",")[:4 if a.look == "itroom" else 3]
     if a.look == "itroom":
         import itroom
         bg, fg, sp = itroom.build(a.room, n_cows=3, accent=a.accent, theme=a.theme)
@@ -60,10 +61,21 @@ def main():
                        height=400 if a.room == "meeting" else 550, outfit="office")
     if a.room == "meeting":
         row = sp["row"]
-        others = [row[0], row[2], row[3]]
+        if len(team) == 4:  # 5 คน: ฉันอยู่กลาง
+            y = row[0][1]
+            row = [(x, y) for x in (120, 330, 540, 750, 960)]
+            others = [row[0], row[1], row[3], row[4]]
+            me = draw_photo_me(Image.open(ME), pose="think", height=370, outfit="office")
+            ch = 300
+        else:
+            others = [row[0], row[2], row[3]]
+            row = [row[0], row[1], row[2], row[3]]
+            ch = 330
         for who, p in zip(team, others):
-            feet(draw_teammate(who, talk=(who == a.speaker), height=330), p, who, -10 if who == a.speaker else 0)
-        feet(me, row[1], "me")
+            feet(draw_teammate(who, talk=(who == a.speaker), height=ch), p, who, -10 if who == a.speaker else 0)
+        mpos = row[2] if len(team) == 4 else row[1]
+        feet(me, mpos, "me")
+        order = sorted([(p[0], w) for w, p in zip(team, others)] + [(mpos[0], "me")])
     else:
         feet(me, sp["me"], "me")
     fr.alpha_composite(fg)
@@ -73,6 +85,14 @@ def main():
         hx, hy = heads[a.speaker]
         ir.place_bubble(fr, ir.bubble(a.bubble.replace("\\n", "\n"), mine=a.speaker == "me"), hx, hy - 10,
                         mine=a.speaker == "me")
+    if a.tags and a.room == "meeting":
+        dt = ImageDraw.Draw(fr)
+        tg = ov.F("Prompt-SemiBold.ttf", 38)
+        for (x, _), t in zip(order, a.tags.split(",")):
+            w = dt.textlength(t, font=tg)
+            dt.rounded_rectangle((x - w / 2 - 18, 1186, x + w / 2 + 18, 1240), radius=27, fill=(255, 255, 255),
+                                 outline=(70, 58, 66), width=4)
+            dt.text((x, 1213), t, font=tg, fill=(52, 44, 58), anchor="mm")
     if a.look == "itroom":  # แผ่นขาวโปร่งหลังชื่อตอน ให้อ่านง่ายบนผนังที่มีของตกแต่ง
         pan = Image.new("RGBA", fr.size, (0, 0, 0, 0))
         ImageDraw.Draw(pan).rounded_rectangle((70, 240, 1010, 590), radius=48, fill=(255, 255, 255, 246), outline=(150, 190, 235, 255), width=6)
