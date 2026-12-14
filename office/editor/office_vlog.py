@@ -36,6 +36,7 @@ plan.json (แบบหน้าตรงเดิม):
 - dialog: ใส่ \n ตัดบรรทัดเอง (ไม่เกิน 3 บรรทัด ~22 ตัวอักษร) · [คำ] = ไฮไลต์ชมพู 1 คำ · "type": false = ไม่พิมพ์ทีละตัว
   ห้ามใส่อีโมจิ (ฟอนต์ไทยไม่มี)
 - ฉากเดี่ยวเพื่อนร่วมงาน: bg desk + "solo": "po" (ตัวละครจาก team.py ยืนแทนนางางิที่โต๊ะ) · dialog "speaker": "po"
+- "look": "blueprint" (ระดับบนสุด) = ฉากพิมพ์เขียวกรมท่า (blueprint.py) แทนห้องไอโซเมตริก · ต่อฉาก "accent": po|pm|ba|sa|dev|team = สีวงไฟ
 - "flash": true ที่ฉาก = แฟลชขาวตอนเปลี่ยนฉาก · "zoom": false = ปิดการซูมช้า ๆ
 """
 import argparse
@@ -646,7 +647,11 @@ def iso_frame(sc, si, t, tl, cast, built, cache, cps):
     kind = sc.get("bg", "desk")
     cows = sc.get("coworkers", [])[:3]
     if si not in built:
-        bg, fg, sp = ir.build_room(kind, sc.get("time", "day"), n_cows=len(cows), split=True, dev=sc.get("dev", False))
+        if sc.get("look") == "blueprint":
+            import blueprint
+            bg, fg, sp = blueprint.build(kind, n_cows=len(cows), accent=sc.get("accent") or sc.get("solo") or "me")
+        else:
+            bg, fg, sp = ir.build_room(kind, sc.get("time", "day"), n_cows=len(cows), split=True, dev=sc.get("dev", False))
         if kind == "screen":
             x0, y0, x1, y1 = sp["screen"]
             bg = bg.copy()
@@ -902,6 +907,9 @@ def main():
     cues = []  # เสียงประกอบ (name, เวลา)
     card_sfx = {"chat": "ping", "notif": "chime", "doc": "pop", "sticky": "pop", "counter": "pop"}
     iso = plan.get("style") == "iso"
+    if plan.get("look"):  # หน้าตาฉากทั้งคลิป เช่น "blueprint" (ซีรีส์ ไอทีไม่ได้มีแค่ Dev)
+        for sc_ in plan["scenes"]:
+            sc_.setdefault("look", plan["look"])
     dots = DOTS if iso else 0.0
     for si_, sc in enumerate(scenes):
         if iso and si_ > 0:
