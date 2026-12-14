@@ -1,7 +1,7 @@
 {
  "title": "ไอทีไม่ได้มีแค่ Dev EP.1 แอป 1 ตัว ใช้กี่ตำแหน่ง? (v3)",
  "style": "iso",
- "duration": 40.43,
+ "duration": 40.85,
  "me": {
   "photo": "/home/user/marketing-dashboard/office/assets/me/smile.png",
   "faces": {
@@ -10,7 +10,7 @@
   },
   "outfit": "office"
  },
- "look": "blueprint",
+ "look": "itroom",
  "scenes": [
   {
    "bg": "desk",
@@ -62,18 +62,18 @@
    "dialog": [
     {
      "at": 0.9,
-     "until": 4.53,
+     "until": 4.95,
      "speaker": "me",
      "name": "ฉัน",
-     "text": "เพราะแอป 1 ตัว\nต้องผ่าน[5 คน]\nตามมาดู",
-     "say": "เพราะแอปหนึ่งตัว ต้องผ่านห้าคน… ตามมาดูนะ",
+     "text": "เพราะแอปตัวนี้\nผ่าน[5 คน]ในทีม\nตามมาดู",
+     "say": "เพราะแอปตัวนี้ ต้องผ่านห้าคนในทีม… ตามมาดูนะ",
      "emo": "high",
-     "cps": 12.82
+     "cps": 10.68
     }
    ],
    "time": "day",
    "start": 4.35,
-   "end": 9.19
+   "end": 9.61
   },
   {
    "bg": "desk",
@@ -117,8 +117,8 @@
     }
    ],
    "time": "day",
-   "start": 9.19,
-   "end": 14.81
+   "start": 9.61,
+   "end": 15.23
   },
   {
    "bg": "desk",
@@ -162,8 +162,8 @@
     }
    ],
    "time": "day",
-   "start": 14.81,
-   "end": 18.43
+   "start": 15.23,
+   "end": 18.85
   },
   {
    "bg": "desk",
@@ -207,8 +207,8 @@
     }
    ],
    "time": "day",
-   "start": 18.43,
-   "end": 21.84
+   "start": 18.85,
+   "end": 22.26
   },
   {
    "bg": "desk",
@@ -252,8 +252,8 @@
     }
    ],
    "time": "day",
-   "start": 21.84,
-   "end": 25.29
+   "start": 22.26,
+   "end": 25.71
   },
   {
    "bg": "screen",
@@ -282,8 +282,8 @@
     }
    ],
    "time": "day",
-   "start": 25.29,
-   "end": 28.89
+   "start": 25.71,
+   "end": 29.31
   },
   {
    "bg": "desk",
@@ -321,8 +321,8 @@
     }
    ],
    "time": "day",
-   "start": 28.89,
-   "end": 35.03
+   "start": 29.31,
+   "end": 35.45
   },
   {
    "bg": "desk",
@@ -369,8 +369,9 @@
     ]
    },
    "time": "day",
-   "start": 35.03,
-   "end": 40.43
+   "start": 35.45,
+   "end": 40.85
   }
- ]
+ ],
+ "theme": "sky"
 }

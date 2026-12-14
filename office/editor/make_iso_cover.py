@@ -35,12 +35,21 @@ def main():
     ap.add_argument("--time", default="evening")
     ap.add_argument("--bubble", default="")
     ap.add_argument("--speaker", default="boss", help="boss|may|beam|po|pm|ba|sa|me")
+    ap.add_argument("--look", default="iso", choices=["iso", "itroom"], help="itroom = ห้องทีมไอทีหน้าตรง (ซีรีส์ ไอทีไม่ได้มีแค่ Dev)")
+    ap.add_argument("--theme", default="sky")
+    ap.add_argument("--accent", default="team")
     ap.add_argument("--team", default="boss,may,beam", help="ทีมในห้องประชุม 3 คน เช่น po,pm,ba")
     a = ap.parse_args()
 
     team = a.team.split(",")[:3]
-    bg, fg, sp = ir.build_room(a.room, a.time, n_cows=3, dev=True)
-    fr = bg.copy()
+    if a.look == "itroom":
+        import itroom
+        bg, fg, sp = itroom.build(a.room, n_cows=3, accent=a.accent, theme=a.theme)
+        fr = sp["grad"].copy()
+        fr.alpha_composite(bg)
+    else:
+        bg, fg, sp = ir.build_room(a.room, a.time, n_cows=3, dev=True)
+        fr = bg.copy()
     heads = {}
 
     def feet(im, p, key, hop=0):
@@ -64,6 +73,10 @@ def main():
         hx, hy = heads[a.speaker]
         ir.place_bubble(fr, ir.bubble(a.bubble.replace("\\n", "\n"), mine=a.speaker == "me"), hx, hy - 10,
                         mine=a.speaker == "me")
+    if a.look == "itroom":  # แผ่นขาวโปร่งหลังชื่อตอน ให้อ่านง่ายบนผนังที่มีของตกแต่ง
+        pan = Image.new("RGBA", fr.size, (0, 0, 0, 0))
+        ImageDraw.Draw(pan).rounded_rectangle((70, 240, 1010, 590), radius=48, fill=(255, 255, 255, 246), outline=(150, 190, 235, 255), width=6)
+        fr.alpha_composite(pan)
     d = ImageDraw.Draw(fr)
     tf, kf, sf = ov.F("Prompt-SemiBold.ttf", 104), ov.F("Prompt-SemiBold.ttf", 44), ov.F("Prompt-SemiBold.ttf", 50)
     k = f"{a.series} · EP.{a.ep}"
