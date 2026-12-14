@@ -36,6 +36,7 @@ plan.json (แบบหน้าตรงเดิม):
 - dialog: ใส่ \n ตัดบรรทัดเอง (ไม่เกิน 3 บรรทัด ~22 ตัวอักษร) · [คำ] = ไฮไลต์ชมพู 1 คำ · "type": false = ไม่พิมพ์ทีละตัว
   ห้ามใส่อีโมจิ (ฟอนต์ไทยไม่มี)
 - ฉากเดี่ยวเพื่อนร่วมงาน: bg desk + "solo": "po" (ตัวละครจาก team.py ยืนแทนนางางิที่โต๊ะ) · dialog "speaker": "po"
+- "look": "itroom" (+ "theme": sky|lilac) = ห้องทีมไอทีหน้าตรง น่ารัก (itroom.py) ใช้กับซีรีส์ ไอทีไม่ได้มีแค่ Dev
 - "look": "blueprint" (ระดับบนสุด) = ฉากพิมพ์เขียวกรมท่า (blueprint.py) แทนห้องไอโซเมตริก · ต่อฉาก "accent": po|pm|ba|sa|dev|team = สีวงไฟ
 - "flash": true ที่ฉาก = แฟลชขาวตอนเปลี่ยนฉาก · "zoom": false = ปิดการซูมช้า ๆ
 """
@@ -647,7 +648,11 @@ def iso_frame(sc, si, t, tl, cast, built, cache, cps):
     kind = sc.get("bg", "desk")
     cows = sc.get("coworkers", [])[:3]
     if si not in built:
-        if sc.get("look") == "blueprint":
+        if sc.get("look") == "itroom":
+            import itroom
+            bg, fg, sp = itroom.build(kind, n_cows=len(cows), accent=sc.get("accent") or sc.get("solo") or "me",
+                                      theme=sc.get("theme", "sky"))
+        elif sc.get("look") == "blueprint":
             import blueprint
             bg, fg, sp = blueprint.build(kind, n_cows=len(cows), accent=sc.get("accent") or sc.get("solo") or "me")
         else:
@@ -910,6 +915,8 @@ def main():
     if plan.get("look"):  # หน้าตาฉากทั้งคลิป เช่น "blueprint" (ซีรีส์ ไอทีไม่ได้มีแค่ Dev)
         for sc_ in plan["scenes"]:
             sc_.setdefault("look", plan["look"])
+            if plan.get("theme"):
+                sc_.setdefault("theme", plan["theme"])
     dots = DOTS if iso else 0.0
     for si_, sc in enumerate(scenes):
         if iso and si_ > 0:
