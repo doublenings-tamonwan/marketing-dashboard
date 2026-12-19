@@ -87,6 +87,7 @@ def main():
     ap.add_argument("--footer", default="")
     ap.add_argument("--xc", type=float, default=0.5)
     ap.add_argument("--yc", type=float, default=0.5)
+    ap.add_argument("--ty", type=int, default=288, help="ตำแหน่งบนสุดของข้อความ (px) — เลื่อนลงถ้าข้อความทับหน้า เช่น 1100")
     ap.add_argument("--thai-title", action="store_true")
     ap.add_argument("--raw", action="store_true", help="ไม่ปรับโทนอุ่น/สีของรูป")
     ap.add_argument("--title-color", default="white", help="สีหัวข้อ เช่น #FFE14D")
@@ -97,7 +98,7 @@ def main():
     img = crop916(load(a.photo), a.xc, a.yc, a.raw).convert("RGBA")
     img.alpha_composite(scrim())
     d = ImageDraw.Draw(img)
-    cx, y = W // 2, 288
+    cx, y = W // 2, a.ty
 
     if a.kicker:
         shadowed(img, (cx, y), a.kicker, font("Prompt-Medium.ttf", 39), "white", "mt")
