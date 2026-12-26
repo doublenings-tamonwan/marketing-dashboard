@@ -42,3 +42,10 @@
 | **Mali** Medium / Bold | ไทยลายมือน่ารัก บับเบิล/โน้ต/ซับแนวน่ารัก | 22 พ.ย. 2026 |
 | **Chonburi** Regular | **ไทยตัวหนาย้อนยุค สำหรับรีวิวอาหาร** คู่กับ Fraunces Bold (เจ้าของช่องเลือก "แบบ 3" 24 พ.ย.) | 24 พ.ย. 2026 |
 | Kanit, Prompt, Itim, Playfair Display Italic | ของเดิม (Prompt = ซับหลักของช่อง) | 8 พ.ย. 2026 |
+
+## สไตล์ E — ปกคลิปเที่ยว "a trip to …" พาสเทลเด้ง (เจ้าของช่องเลือก 26 ธ.ค. 2026 · มาเลเซีย EP.1 ปก R)
+- รูปเจ้าของช่องเต็มจอ 1 รูป หน้าอยู่ครึ่งล่าง · ตัวเขียน "a trip to" + **คำใหญ่ตัวอ้วนกลมหลายสีพาสเทล ขอบขาว ตัวเด้ง** + ป้ายชมพูเล็ก · ดอกไม้/ดาว/วิ้ง อย่างละ 1
+- แรงบันดาลใจ: ปกเทมเพลต CapCut แนว "MINI VLOG / a day in my life" (`cover-minivlog-capcut.jpg`) — ทีมวาดเอง ไม่ลอก
+- **ใช้กับ**: ซีรีส์เที่ยวทุกตอน (เปลี่ยนแค่คำใหญ่ + ป้าย เช่น "penang · Island edition · EP.2")
+- ฟอนต์: **Dancing Script Bold** + **Fredoka Bold** (ไทย = **Mali Bold**) · ฟอนต์ตัวอ้วนเพิ่ม: Luckiest Guy, Chewy, Sniglet, Rubik Bubbles
+- คำสั่ง + ขั้นตอนตัดคลิปเที่ยวทั้งหมด: `office/templates/travel-vlog/README.md`

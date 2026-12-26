@@ -57,6 +57,7 @@ session หลักทำหน้าที่ **หัวหน้าทีม
 - `/video-tools` — คู่มือเครื่องมือวิดีโอ (Whisper, yt-dlp, Remotion, HyperFrames)
 - ถอดเสียงพูด: **Whisper** (`office/editor/transcribe.py`, ผลเป็นร่าง คำไทยผิดได้) · โหลดคลิป TikTok ของช่อง: **yt-dlp** (ห้ามเอาคลิปคนอื่นไปลง) · ลบพื้นหลัง/ไดคัตคน: **rembg** (`office/editor/cutout.py`)
 - วิดีโอ/กราฟิกเคลื่อนไหวด้วยโค้ด: **Remotion** และ **HyperFrames** ติดตั้งใน `office/motion/` (วิธีใช้: `/video-tools`) — ใช้ทำการ์ด/ไตเติล/สติกเกอร์เคลื่อนไหวให้ `video-editor` (ซับไทยยังต้องใช้ `burn_subs.py` ตามกติกาเดิม)
+- คลิปเที่ยว (ซีรีส์มาเลเซีย ฯลฯ) → ทำตามสูตร `office/templates/travel-vlog/README.md` (คัดช็อต → สตอรี่บอร์ดให้ตรวจก่อน → ตัด → ปกแนว "a trip to …" ด้วย `cover_pastel.py`)
 - ถามเรื่องเครื่องมือ เช่น "ทำภาพแบบนี้ใช้อะไรดี" → เรียก `tool-advisor`
 
 ## งานจากหลายห้องแชท

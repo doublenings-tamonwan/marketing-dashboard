@@ -1,0 +1,5 @@
+[
+ {"start": 0.0, "end": 1.5, "text": "นั่งรถไฟนอนข้ามประเทศ · EP.1", "x": 34, "y": 326, "size": 40, "rise": false, "fade_in": 0.12, "fade_out": 0.18},
+ {"start": 14.8, "end": 16.5, "text": "ถึง[ปาดังเบซาร์]แล้ว!", "x": 34, "y": 220, "size": 76, "rise": false, "fade_in": 0.2, "fade_out": 0},
+ {"start": 15.0, "end": 16.5, "text": "ฝั่งมาเลเซีย · EP.2 ไป[ปีนัง]", "x": 34, "y": 352, "size": 42, "rise": false, "fade_in": 0.2, "fade_out": 0}
+]
