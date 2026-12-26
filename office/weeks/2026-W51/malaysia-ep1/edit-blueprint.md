@@ -227,3 +227,4 @@ EP.1 กรุงเทพอภิวัฒน์ → ปาดังเบซ�
 ## 26 ธ.ค. — ฉบับเจ้าของช่องตัดเอง + ซับ (`SP/new1/ep1-owner-subs.mp4` 38.7 วิ 1080x1920)
 - เจ้าของช่องตัดเองใน CapCut (มีเพลง/ทรานซิชันแสงชมพู) → ทีมใส่ข้อความ 12 บรรทัดตาม `script-owner-edit.md` ด้วย burn_subs · เบลอคนแปลกหน้า 50% ขอบนุ่ม (โถงรอ ทางเดิน ร้านอาหาร) · เสียงเดิมไม่แตะ
 - ปกแนว "MINI VLOG" ที่เจ้าของช่องชอบ (ตัวอย่าง `office/references/style/cover-minivlog-capcut.jpg`) → ทีมทำเอง 4 แบบ P/Q/R/S (`SP/td1/cover-P..S.jpg`) ฟอนต์ฟรี Luckiest Guy/Chewy/Fredoka/Sniglet/Rubik Bubbles ใน office/assets/fonts
+- 26 ธ.ค. ✅ เจ้าของช่องเลือกปก **R** (ริมหน้าต่าง · "a trip to malaysia" พาสเทล · Train edition · EP.1) → `SP/td1/cover-R.jpg`
