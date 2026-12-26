@@ -3,6 +3,7 @@ python3 sfx.py --duration 59.1 --out sfx.wav --cues "whoosh@0.3,hit@8.5,chime@25
 เสียงที่มี: whoosh (วู้บ), hit (ตึ่ง! ตกใจ), chime (ระฆังอบอุ่น), tale (ฟิ้ว~ เปิดนิทาน+คลื่น), slip (ซื้ด~ ลื่น),
           fail (ป๊าบ ป๊าบ ป๊าบ~ เกมแพ้), bell (คลิก+กระดิ่งกดติดตาม),
           pop (ป๊อป อีโมจิเด้ง), type (ติ๊กพิมพ์ตัวอักษร เบามาก), ping (แจ้งเตือนแชต ติ๊ด-ติ๊ง), clink (ชนแก้ว ติ๊ง!), tick (นับถอยหลัง), boing (ดึ๋ง), sparkle (วิ้ง ๆ), yay (เย้! คนเชียร์ + แตร + พลุกระดาษ)
+          shutter (แชะ ชัตเตอร์กล้อง 2 จังหวะ ~0.11 วิ ไม่มีเสียงก้อง — ใช้ตอนรูปนิ่ง/สแนปช็อต)
 """
 import argparse, wave
 import numpy as np
@@ -156,7 +157,16 @@ def tick():
     y = np.sin(2 * np.pi * 1500 * t) * _env(t, 0.001, 45) + 0.4 * _bandnoise(len(t), 3000, 8000) * _env(t, 0.0005, 120)
     return _norm(y, 0.38)
 
-SOUNDS = dict(tick=tick, clink=clink, type=type_, ping=ping, pop=pop, boing=boing, sparkle=sparkle, yay=yay, whoosh=whoosh, hit=hit, chime=chime, tale=tale, slip=slip, fail=fail, bell=bell)
+def shutter():
+    """ชัตเตอร์กล้อง "แชะ": คลิกแหลม (ม่านเปิด) + คลิกเล็กตามมา ~55 ms (ม่านปิด) · noise ล้วน ไม่มีเสียงโทน/ก้อง"""
+    t = _t(0.11); n = len(t)
+    y = _bandnoise(n, 1800, 9000) * _env(t, 0.0004, 110) + 0.6 * _bandnoise(n, 250, 1400) * _env(t, 0.0006, 70)
+    s = int(SR * 0.055); t2 = t[:n - s]
+    y[s:] += 0.45 * (_bandnoise(n - s, 2200, 8000) * _env(t2, 0.0004, 160) + 0.5 * _bandnoise(n - s, 300, 1500) * _env(t2, 0.0005, 110))
+    f = int(SR * 0.006); y[-f:] *= np.linspace(1, 0, f)  # ปลายเสียงจางเป็นศูนย์ ไม่มีคลิกที่ขอบ
+    return _norm(y, 0.4)
+
+SOUNDS = dict(tick=tick, clink=clink, type=type_, ping=ping, pop=pop, boing=boing, sparkle=sparkle, yay=yay, whoosh=whoosh, hit=hit, chime=chime, tale=tale, slip=slip, fail=fail, bell=bell, shutter=shutter)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
